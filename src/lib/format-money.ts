@@ -1,9 +1,8 @@
-import type { Money } from "@/types/commerce";
-
-export function formatMoney(money: Money): string {
+export function formatMoney(value: number): string {
   return new Intl.NumberFormat("en-ZA", {
     style: "currency",
-    currency: money.currencyCode,
-    minimumFractionDigits: 2,
-  }).format(money.amount);
+    currency: "ZAR",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(value);
 }

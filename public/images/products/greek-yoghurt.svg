@@ -1,0 +1,9 @@
+<svg width="800" height="800" viewBox="0 0 800 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="800" height="800" fill="#F7F8FA"/>
+  <ellipse cx="400" cy="658" rx="170" ry="34" fill="#D7DDE2" fill-opacity=".5"/>
+  <path d="M270 280H530L500 625C496 660 468 686 432 686H368C332 686 304 660 300 625L270 280Z" fill="white"/>
+  <path d="M270 280H530L512 350H288L270 280Z" fill="#E8EEF3"/>
+  <rect x="305" y="390" width="190" height="130" rx="22" fill="#ECFDF5"/>
+  <text x="400" y="440" text-anchor="middle" font-family="Arial" font-size="32" font-weight="700" fill="#1B7A3D">GREEK</text>
+  <text x="400" y="480" text-anchor="middle" font-family="Arial" font-size="28" font-weight="700" fill="#1B7A3D">YOGHURT</text>
+</svg>
