@@ -1,3 +1,18 @@
+export type ProductCardState =
+  | "default"
+  | "added"
+  | "out-of-stock"
+  | "on-offer"
+  | "choose-variant";
+
+export type ProductVariant = {
+  id: string;
+  title: string;
+  price: number;
+  previousPrice?: number;
+  availableForSale: boolean;
+};
+
 export type Product = {
   id: string;
   title: string;
@@ -8,6 +23,12 @@ export type Product = {
   availability?: string;
   badge?: string;
   unavailable?: boolean;
+
+  availableForSale?: boolean;
+  requiresVariantSelection?: boolean;
+  offerLabel?: string;
+  cardState?: ProductCardState;
+  variants?: ProductVariant[];
 };
 
 export type QuickShop = {

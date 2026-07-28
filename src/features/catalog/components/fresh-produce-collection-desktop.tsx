@@ -4,22 +4,16 @@ import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  Check,
   ChevronDown,
-  Heart,
-  Minus,
-  Plus,
   ShieldCheck,
 } from "lucide-react";
 
 import { freshProduceProducts } from "@/features/catalog/data/fresh-produce-collection";
-import { ProductArtwork } from "@/features/home/components/product-artwork";
+import { DesktopCollectionProductCard } from "@/features/catalog/components/desktop-collection-product-card";
 import { SiteFooter } from "@/features/home/components/site-footer";
 import type { Product } from "@/features/home/types";
 import { DesktopHeader } from "@/features/navigation/components/desktop-header";
-import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/format-money";
-import { useCartStore } from "@/store/cart-store";
 
 type SortOption =
   | "recommended"
@@ -93,6 +87,55 @@ const productMetadata: Record<string, ProductMetadata> = {
     category: "fruit",
     dietary: ["ready"],
     pack: "above-1kg",
+  },
+};
+
+const desktopProductCardOverrides: Record<
+  string,
+  Partial<Product>
+> = {
+  avocados: {
+    cardState: "on-offer",
+    offerLabel: "SAVE R10",
+  },
+
+  "baby-spinach": {
+    cardState: "out-of-stock",
+    availableForSale: false,
+    unavailable: true,
+    availability: "Out of stock",
+  },
+
+  "pink-lady-apples": {
+    title: "Royal Gala Apples",
+    size: "Choose size",
+    price: 22,
+    previousPrice: 28,
+    cardState: "choose-variant",
+    requiresVariantSelection: true,
+    variants: [
+      {
+        id: "500g",
+        title: "500 g",
+        price: 14,
+        previousPrice: 18,
+        availableForSale: true,
+      },
+      {
+        id: "1kg",
+        title: "1 kg",
+        price: 22,
+        previousPrice: 28,
+        availableForSale: true,
+      },
+      {
+        id: "1-5kg",
+        title: "1.5 kg",
+        price: 32,
+        previousPrice: 40,
+        availableForSale: false,
+      },
+    ],
   },
 };
 
@@ -400,7 +443,12 @@ export function FreshProduceCollectionDesktop() {
                   {visibleProducts.map((product) => (
                     <DesktopCollectionProductCard
                       key={product.id}
-                      product={product}
+                      product={{
+                        ...product,
+                        ...desktopProductCardOverrides[
+                          product.id
+                        ],
+                      }}
                     />
                   ))}
                 </div>
@@ -527,110 +575,6 @@ function DesktopFilterSidebar({
         </details>
       ))}
     </aside>
-  );
-}
-
-function DesktopCollectionProductCard({
-  product,
-}: {
-  product: Product;
-}) {
-  const [favourite, setFavourite] = useState(false);
-
-  const quantity = useCartStore(
-    (state) => state.items[product.id]?.quantity ?? 0,
-  );
-  const addItem = useCartStore((state) => state.addItem);
-  const increaseItem = useCartStore((state) => state.increaseItem);
-  const decreaseItem = useCartStore((state) => state.decreaseItem);
-
-  return (
-    <article className="flex h-[304px] min-w-0 flex-col rounded-[16px] border border-[#DDE6EE] bg-white p-3 shadow-[0_4px_14px_rgba(15,23,42,0.035)]">
-      <div className="relative h-[145px] shrink-0 overflow-hidden rounded-[11px] bg-[#F7F9FB]">
-        <ProductArtwork product={product} />
-
-        <button
-          type="button"
-          onClick={() => setFavourite((current) => !current)}
-          aria-label={
-            favourite
-              ? `Remove ${product.title} from favourites`
-              : `Add ${product.title} to favourites`
-          }
-          className="absolute right-2 top-2 z-10 grid size-8 place-items-center rounded-full bg-white/90"
-        >
-          <Heart
-            className={cn(
-              "size-4 text-[var(--accent-red)]",
-              favourite && "fill-[var(--accent-red)]",
-            )}
-            strokeWidth={2.5}
-          />
-        </button>
-      </div>
-
-      <div className="mt-2 flex flex-1 flex-col">
-        <span className="w-fit rounded-[5px] bg-[#F3F7FD] px-1.5 py-1 text-[9px] font-bold leading-none text-[var(--accent-blue)]">
-          {product.size}
-        </span>
-
-        <h3 className="mt-2 line-clamp-2 min-h-[34px] text-[14px] font-extrabold leading-[17px] text-[var(--text-primary)]">
-          {product.title}
-        </h3>
-
-        <p className="mt-1.5 flex items-center gap-1.5 text-[9px] font-semibold text-[var(--primary-green)]">
-          <span className="size-1.5 rounded-full bg-[var(--primary-green)]" />
-          {product.availability}
-        </p>
-
-        <div className="mt-auto flex items-end justify-between">
-          <div>
-            <p className="text-[20px] font-extrabold leading-none text-[var(--text-primary)]">
-              {formatMoney(product.price)}
-            </p>
-
-            {product.previousPrice && (
-              <p className="mt-1.5 text-[9px] font-bold text-[var(--accent-red)]">
-                Was {formatMoney(product.previousPrice)}
-              </p>
-            )}
-          </div>
-
-          {quantity === 0 ? (
-            <button
-              type="button"
-              onClick={() => addItem(product)}
-              className="grid size-10 place-items-center rounded-full bg-[var(--primary-green)] text-white"
-              aria-label={`Add ${product.title} to cart`}
-            >
-              <Plus className="size-5" />
-            </button>
-          ) : (
-            <div className="flex h-10 items-center rounded-full bg-[var(--primary-green)] text-white">
-              <button
-                type="button"
-                onClick={() => decreaseItem(product.id)}
-                className="grid size-8 place-items-center"
-              >
-                <Minus className="size-3.5" />
-              </button>
-
-              <span className="min-w-4 text-center text-[10px] font-bold">
-                {quantity}
-              </span>
-
-              <button
-                type="button"
-                onClick={() => increaseItem(product.id)}
-                className="grid size-8 place-items-center"
-              >
-                <Plus className="size-3.5" />
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-    </article>
   );
 }
 
