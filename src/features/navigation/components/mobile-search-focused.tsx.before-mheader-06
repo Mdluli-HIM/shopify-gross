@@ -1,0 +1,613 @@
+"use client";
+
+import {
+  Search,
+  X,
+} from "lucide-react";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+
+import type { Product } from "@/features/home/types";
+import { cn } from "@/lib/cn";
+import { formatMoney } from "@/lib/format-money";
+import { useCartStore } from "@/store/cart-store";
+
+type MobileSearchFocusedProps = {
+  open: boolean;
+  onClose: () => void;
+};
+
+type SearchSuggestion = {
+  label: string;
+  keywords: string[];
+};
+
+const defaultRecentSearches = [
+  "Avocados",
+  "Full Cream Milk",
+  "Braai Pack",
+  "Rooibos Tea",
+];
+
+const trendingSearches = [
+  "Summer Fruits",
+  "Banting Essentials",
+  "Braai Day Specials",
+  "Baby Products",
+];
+
+const searchSuggestions: SearchSuggestion[] = [
+  {
+    label: "avocados",
+    keywords: [
+      "avo",
+      "avocado",
+      "avocados",
+      "fresh avocado",
+    ],
+  },
+  {
+    label: "avocado Oil",
+    keywords: [
+      "avo",
+      "avocado",
+      "avocado oil",
+      "oil",
+    ],
+  },
+  {
+    label: "avocado salad",
+    keywords: [
+      "avo",
+      "avocado",
+      "salad",
+    ],
+  },
+  {
+    label: "avocado toast",
+    keywords: [
+      "avo",
+      "avocado",
+      "toast",
+    ],
+  },
+];
+
+const avocadoProducts: Product[] = [
+  {
+    id: "search-ripe-avocados",
+    title: "Ripe Avocados (3 pack)",
+    size: "3 pack",
+    price: 29.99,
+    image:
+      "/images/search/ripe-avocados.svg",
+    availability: "Available today",
+  },
+  {
+    id: "search-large-avocado",
+    title: "Large Avocados (single)",
+    size: "1 each",
+    price: 12.99,
+    image:
+      "/images/search/large-avocado.svg",
+    availability: "Available today",
+  },
+  {
+    id: "search-avocado-oil",
+    title: "Avo Oil 500ml",
+    size: "500ml",
+    price: 54.99,
+    image:
+      "/images/search/avocado-oil.svg",
+    availability: "Available today",
+  },
+];
+
+function getStoredRecentSearches(): string[] {
+  if (typeof window === "undefined") {
+    return defaultRecentSearches;
+  }
+
+  try {
+    const storedValue =
+      window.localStorage.getItem(
+        "freshdash-recent-searches",
+      );
+
+    if (!storedValue) {
+      return defaultRecentSearches;
+    }
+
+    const parsedValue: unknown =
+      JSON.parse(storedValue);
+
+    if (!Array.isArray(parsedValue)) {
+      return defaultRecentSearches;
+    }
+
+    const validSearches =
+      parsedValue.filter(
+        (item): item is string =>
+          typeof item === "string" &&
+          item.trim().length > 0,
+      );
+
+    return validSearches.length > 0
+      ? validSearches.slice(0, 6)
+      : defaultRecentSearches;
+  } catch {
+    return defaultRecentSearches;
+  }
+}
+
+export function MobileSearchFocused({
+  open,
+  onClose,
+}: MobileSearchFocusedProps) {
+  const router = useRouter();
+
+  const inputRef =
+    useRef<HTMLInputElement>(null);
+
+  const [query, setQuery] =
+    useState("");
+
+  const [
+    recentSearches,
+    setRecentSearches,
+  ] = useState<string[]>(
+    getStoredRecentSearches,
+  );
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    const focusTimer =
+      window.setTimeout(() => {
+        inputRef.current?.focus();
+      }, 180);
+
+    return () => {
+      window.clearTimeout(focusTimer);
+    };
+  }, [open]);
+
+  const normalizedQuery =
+    query.trim().toLowerCase();
+
+  const isTyping =
+    normalizedQuery.length > 0;
+
+  const suggestions = useMemo(() => {
+    if (!isTyping) {
+      return [];
+    }
+
+    return searchSuggestions
+      .filter((suggestion) => {
+        const searchableText = [
+          suggestion.label,
+          ...suggestion.keywords,
+        ]
+          .join(" ")
+          .toLowerCase();
+
+        return searchableText.includes(
+          normalizedQuery,
+        );
+      })
+      .slice(0, 4);
+  }, [isTyping, normalizedQuery]);
+
+  const productResults = useMemo(() => {
+    if (!isTyping) {
+      return [];
+    }
+
+    const avocadoQuery =
+      normalizedQuery.includes("avo") ||
+      normalizedQuery.includes(
+        "avocado",
+      ) ||
+      normalizedQuery.includes("oil");
+
+    return avocadoQuery
+      ? avocadoProducts
+      : [];
+  }, [isTyping, normalizedQuery]);
+
+  function storeRecentSearch(
+    term: string,
+  ) {
+    const normalizedTerm = term.trim();
+
+    if (!normalizedTerm) {
+      return;
+    }
+
+    const nextRecentSearches = [
+      normalizedTerm,
+      ...recentSearches.filter(
+        (item) =>
+          item.toLowerCase() !==
+          normalizedTerm.toLowerCase(),
+      ),
+    ].slice(0, 6);
+
+    setRecentSearches(
+      nextRecentSearches,
+    );
+
+    window.localStorage.setItem(
+      "freshdash-recent-searches",
+      JSON.stringify(
+        nextRecentSearches,
+      ),
+    );
+  }
+
+  function submitSearch(term: string) {
+    const normalizedTerm = term.trim();
+
+    if (!normalizedTerm) {
+      return;
+    }
+
+    storeRecentSearch(normalizedTerm);
+    onClose();
+
+    router.push(
+      `/search?q=${encodeURIComponent(
+        normalizedTerm,
+      )}`,
+    );
+  }
+
+  function clearQuery() {
+    setQuery("");
+
+    window.requestAnimationFrame(() => {
+      inputRef.current?.focus();
+    });
+  }
+
+  return (
+    <section
+      aria-hidden={!open}
+      aria-label="Mobile product search"
+      onPointerDown={(event) => {
+        if (
+          event.target ===
+          event.currentTarget
+        ) {
+          inputRef.current?.focus();
+        }
+      }}
+      className={cn(
+        "fixed inset-x-0 z-[70] bg-white lg:hidden",
+        "top-[calc(130px+env(safe-area-inset-top))]",
+        "bottom-[calc(76px+env(safe-area-inset-bottom))]",
+        "overflow-y-auto overscroll-contain",
+        "transition-[opacity,transform,visibility] duration-[260ms]",
+        "ease-[cubic-bezier(0.22,1,0.36,1)]",
+        "motion-reduce:transition-none",
+        open
+          ? "visible translate-y-0 opacity-100"
+          : "invisible pointer-events-none translate-y-2 opacity-0",
+      )}
+    >
+      <label className="sr-only">
+        Search products and brands
+
+        <input
+          ref={inputRef}
+          type="search"
+          value={query}
+          onChange={(event) =>
+            setQuery(event.target.value)
+          }
+          onKeyDown={(event) => {
+            if (
+              event.key === "Enter"
+            ) {
+              submitSearch(query);
+            }
+
+            if (
+              event.key === "Escape"
+            ) {
+              onClose();
+            }
+          }}
+          autoComplete="off"
+          enterKeyHint="search"
+        />
+      </label>
+
+      <div
+        aria-live="polite"
+        className="mx-auto w-full max-w-[640px] px-5 pb-10 pt-5 min-[390px]:px-6 min-[390px]:pt-6"
+      >
+        {isTyping ? (
+          <TypingSearchState
+            query={query}
+            suggestions={suggestions}
+            products={productResults}
+            onClear={clearQuery}
+            onSearch={submitSearch}
+          />
+        ) : (
+          <FocusedSearchState
+            recentSearches={
+              recentSearches
+            }
+            onSearch={submitSearch}
+          />
+        )}
+      </div>
+    </section>
+  );
+}
+
+function FocusedSearchState({
+  recentSearches,
+  onSearch,
+}: {
+  recentSearches: string[];
+  onSearch: (term: string) => void;
+}) {
+  return (
+    <>
+      <SearchChipSection
+        title="Recent Searches"
+        terms={recentSearches}
+        onSearch={onSearch}
+      />
+
+      <SearchChipSection
+        title="Trending Now"
+        terms={trendingSearches}
+        onSearch={onSearch}
+        className="mt-10"
+      />
+
+      <section className="mt-9">
+        <h2 className="text-[19px] font-extrabold tracking-[-0.025em] text-[var(--text-primary)] min-[390px]:text-[20px]">
+          Popular Categories
+        </h2>
+
+        <button
+          type="button"
+          onClick={() =>
+            onSearch("Beverages")
+          }
+          className="mt-5 flex min-h-[86px] w-full items-center gap-4 rounded-[16px] bg-[#F1F4F2] px-4 text-left outline-none transition active:scale-[0.99] active:bg-[#E8EFEB] focus-visible:ring-2 focus-visible:ring-[var(--primary-green)] min-[390px]:min-h-[92px]"
+        >
+          <span className="relative size-[58px] shrink-0 overflow-hidden rounded-[9px] bg-white min-[390px]:size-[62px]">
+            <Image
+              src="/images/navigation/beverages.svg"
+              alt="Assorted beverages"
+              fill
+              sizes="62px"
+              className="object-cover"
+            />
+          </span>
+
+          <span className="text-[17px] font-extrabold text-[var(--text-primary)] min-[390px]:text-[18px]">
+            Beverages
+          </span>
+        </button>
+      </section>
+    </>
+  );
+}
+
+function TypingSearchState({
+  query,
+  suggestions,
+  products,
+  onClear,
+  onSearch,
+}: {
+  query: string;
+  suggestions: SearchSuggestion[];
+  products: Product[];
+  onClear: () => void;
+  onSearch: (term: string) => void;
+}) {
+  return (
+    <>
+      <div className="sr-only">
+        Searching for {query}
+      </div>
+
+      <div className="space-y-1">
+        {suggestions.map(
+          (suggestion) => (
+            <button
+              key={suggestion.label}
+              type="button"
+              onClick={() =>
+                onSearch(
+                  suggestion.label,
+                )
+              }
+              className="flex min-h-[50px] w-full items-center gap-4 rounded-[9px] px-0 text-left outline-none transition active:bg-[#F1F6F3] focus-visible:ring-2 focus-visible:ring-[var(--primary-green)]"
+            >
+              <Search
+                aria-hidden="true"
+                className="size-[19px] shrink-0 text-[#718198]"
+                strokeWidth={2.4}
+              />
+
+              <span className="text-[16px] font-extrabold text-[var(--primary-green)] min-[390px]:text-[17px]">
+                {suggestion.label}
+              </span>
+            </button>
+          ),
+        )}
+
+        {suggestions.length === 0 && (
+          <div className="py-7 text-center">
+            <p className="text-[15px] font-extrabold text-[var(--text-primary)]">
+              No search suggestions
+            </p>
+
+            <button
+              type="button"
+              onClick={() =>
+                onSearch(query)
+              }
+              className="mt-3 text-[14px] font-extrabold text-[var(--primary-green)]"
+            >
+              Search for “{query.trim()}”
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div className="my-5 border-t border-[#DDE5EA]" />
+
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="text-[19px] font-extrabold tracking-[-0.025em] text-[var(--text-primary)] min-[390px]:text-[20px]">
+          Product Results
+        </h2>
+
+        <button
+          type="button"
+          aria-label="Clear search"
+          onClick={onClear}
+          className="grid size-8 place-items-center rounded-full text-[#718198] transition active:bg-[#F1F5F2]"
+        >
+          <X
+            className="size-[17px]"
+            strokeWidth={2.8}
+          />
+        </button>
+      </div>
+
+      {products.length > 0 ? (
+        <div className="mt-5 space-y-3">
+          {products.map((product) => (
+            <MobileSearchProductCard
+              key={product.id}
+              product={product}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="py-12 text-center">
+          <p className="text-[15px] font-extrabold text-[var(--text-primary)]">
+            No matching products
+          </p>
+
+          <button
+            type="button"
+            onClick={() =>
+              onSearch(query)
+            }
+            className="mt-3 text-[14px] font-extrabold text-[var(--primary-green)]"
+          >
+            View all results
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
+function MobileSearchProductCard({
+  product,
+}: {
+  product: Product;
+}) {
+  const quantity = useCartStore(
+    (state) =>
+      state.items[product.id]
+        ?.quantity ?? 0,
+  );
+
+  const addItem = useCartStore(
+    (state) => state.addItem,
+  );
+
+  return (
+    <article className="flex min-h-[108px] items-center gap-3 rounded-[15px] border border-[#DCE5EB] bg-white px-3 py-3 shadow-[0_2px_8px_rgba(15,23,42,0.025)] min-[390px]:min-h-[114px] min-[390px]:gap-4">
+      <div className="relative size-[76px] shrink-0 overflow-hidden rounded-[10px] bg-[#F3F5F3] min-[390px]:size-[82px]">
+        <Image
+          src={product.image}
+          alt={product.title}
+          fill
+          sizes="82px"
+          className="object-cover"
+        />
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <h3 className="line-clamp-2 text-[15px] font-extrabold leading-[19px] text-[var(--text-primary)] min-[390px]:text-[16px] min-[390px]:leading-5">
+          {product.title}
+        </h3>
+
+        <p className="mt-1 text-[17px] font-extrabold leading-none text-[var(--primary-green)] min-[390px]:text-[18px]">
+          {formatMoney(product.price)}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        aria-label={`Add ${product.title} to cart`}
+        onClick={() =>
+          addItem(product)
+        }
+        className="h-[46px] min-w-[70px] shrink-0 rounded-[8px] bg-[var(--primary-green)] px-3 text-[14px] font-extrabold text-white transition active:scale-[0.97] active:bg-[var(--primary-green-dark)] min-[390px]:min-w-[76px] min-[390px]:text-[15px]"
+      >
+        {quantity > 0
+          ? `Add · ${quantity}`
+          : "Add"}
+      </button>
+    </article>
+  );
+}
+
+function SearchChipSection({
+  title,
+  terms,
+  onSearch,
+  className,
+}: {
+  title: string;
+  terms: string[];
+  onSearch: (term: string) => void;
+  className?: string;
+}) {
+  return (
+    <section className={className}>
+      <h2 className="text-[19px] font-extrabold tracking-[-0.025em] text-[var(--text-primary)] min-[390px]:text-[20px]">
+        {title}
+      </h2>
+
+      <div className="mt-4 flex flex-wrap gap-2.5">
+        {terms.map((term) => (
+          <button
+            key={term}
+            type="button"
+            onClick={() =>
+              onSearch(term)
+            }
+            className="min-h-[40px] rounded-full bg-[#F1F4F2] px-4 py-2 text-[14px] font-bold leading-5 text-[var(--text-primary)] outline-none transition active:scale-[0.98] active:bg-[#E5ECE8] focus-visible:ring-2 focus-visible:ring-[var(--primary-green)] min-[390px]:text-[15px]"
+          >
+            {term}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}

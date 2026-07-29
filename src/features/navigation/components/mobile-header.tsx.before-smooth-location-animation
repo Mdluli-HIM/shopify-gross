@@ -1,0 +1,630 @@
+"use client";
+
+import {
+  Check,
+  ChevronRight,
+  Heart,
+  Leaf,
+  MapPin,
+  Menu,
+  Navigation,
+  Search,
+  ShoppingCart,
+  X,
+} from "lucide-react";
+import Link from "next/link";
+import {
+  useEffect,
+  useState,
+} from "react";
+
+import { siteConfig } from "@/config/site";
+import { formatMoney } from "@/lib/format-money";
+import { useCartStore } from "@/store/cart-store";
+
+const mobileNavigationItems = [
+  {
+    label: "Home",
+    href: "/",
+  },
+  {
+    label: "Shop by Department",
+    href: "/collections/fresh-fruit-vegetables",
+  },
+  {
+    label: "Categories",
+    href: "/collections/fresh-fruit-vegetables",
+  },
+  {
+    label: "Deals & Offers",
+    href: "/search?q=offers",
+  },
+  {
+    label: "Favourites",
+    href: "/account/favourites",
+  },
+  {
+    label: "My Account",
+    href: "/account/login",
+  },
+];
+
+export function MobileHeader() {
+  const [menuOpen, setMenuOpen] =
+    useState(false);
+
+  const [locationOpen, setLocationOpen] =
+    useState(false);
+
+  const [deliveryLocation, setDeliveryLocation] =
+    useState<string>(siteConfig.deliveryLocation);
+
+  const items = useCartStore(
+    (state) => state.items,
+  );
+
+  const cartItems = Object.values(items);
+
+  const subtotal = cartItems.reduce(
+    (total, item) =>
+      total +
+      item.price * item.quantity,
+    0,
+  );
+
+  const totalQuantity = cartItems.reduce(
+    (total, item) =>
+      total + item.quantity,
+    0,
+  );
+
+  useEffect(() => {
+    if (!menuOpen && !locationOpen) {
+      return;
+    }
+
+    const previousOverflow =
+      document.body.style.overflow;
+
+    document.body.style.overflow =
+      "hidden";
+
+    function handleKeyDown(
+      event: KeyboardEvent,
+    ) {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        setLocationOpen(false);
+      }
+    }
+
+    document.addEventListener(
+      "keydown",
+      handleKeyDown,
+    );
+
+    return () => {
+      document.body.style.overflow =
+        previousOverflow;
+
+      document.removeEventListener(
+        "keydown",
+        handleKeyDown,
+      );
+    };
+  }, [menuOpen, locationOpen]);
+
+  return (
+    <>
+      <header className="relative z-[80] border-b border-[#E8ECEF] bg-white text-[var(--text-primary)] lg:hidden">
+        <div className="px-4 pt-[max(8px,env(safe-area-inset-top))] sm:px-6">
+          <div className="flex min-h-[68px] items-center gap-1.5">
+            <button
+              type="button"
+              aria-label="Open navigation menu"
+              aria-expanded={menuOpen}
+              onClick={() =>
+                setMenuOpen(true)
+              }
+              className="grid size-[42px] shrink-0 place-items-center rounded-full outline-none transition active:bg-[#F1F5F2] focus-visible:ring-2 focus-visible:ring-[var(--primary-green)]"
+            >
+              <Menu
+                aria-hidden="true"
+                className="size-[27px]"
+                strokeWidth={2.25}
+              />
+            </button>
+
+            <Link
+              href="/"
+              aria-label="Go to FreshDash homepage"
+              className="flex min-w-0 items-center gap-1.5 rounded-[8px] outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary-green)]"
+            >
+              <Leaf
+                aria-hidden="true"
+                className="size-[29px] shrink-0 text-[var(--primary-green)] min-[390px]:size-[32px]"
+                strokeWidth={2.55}
+              />
+
+              <span className="truncate text-[23px] font-extrabold leading-none tracking-[-0.045em] text-[var(--primary-green)] min-[390px]:text-[26px]">
+                FreshDash
+              </span>
+            </Link>
+
+            <div className="ml-auto flex shrink-0 items-center gap-0">
+              <Link
+                href="/search"
+                aria-label="Search products"
+                className="grid size-[40px] place-items-center rounded-full outline-none transition active:bg-[#F1F5F2] focus-visible:ring-2 focus-visible:ring-[var(--primary-green)]"
+              >
+                <Search
+                  aria-hidden="true"
+                  className="size-[24px]"
+                  strokeWidth={2.3}
+                />
+              </Link>
+
+              <Link
+                href="/account/favourites"
+                aria-label="Open favourites"
+                className="grid size-[40px] place-items-center rounded-full outline-none transition active:bg-[#F1F5F2] focus-visible:ring-2 focus-visible:ring-[var(--primary-green)]"
+              >
+                <Heart
+                  aria-hidden="true"
+                  className="size-[24px]"
+                  strokeWidth={2.35}
+                />
+              </Link>
+
+              <Link
+                href="/cart"
+                aria-label={`Open cart with ${totalQuantity} items`}
+                className="relative flex h-[42px] shrink-0 items-center gap-1.5 rounded-full px-1.5 text-[var(--primary-green)] outline-none transition active:bg-[#F1F5F2] focus-visible:ring-2 focus-visible:ring-[var(--primary-green)]"
+              >
+                <ShoppingCart
+                  aria-hidden="true"
+                  className="size-[25px]"
+                  strokeWidth={2.4}
+                />
+
+                <span className="hidden text-[14px] font-extrabold leading-none min-[360px]:inline">
+                  {formatMoney(subtotal)}
+                </span>
+
+                {totalQuantity > 0 && (
+                  <span className="absolute left-[23px] top-0 grid size-[16px] place-items-center rounded-full bg-[var(--primary-green)] text-[7px] font-extrabold text-white">
+                    {totalQuantity > 9
+                      ? "9+"
+                      : totalQuantity}
+                  </span>
+                )}
+              </Link>
+            </div>
+          </div>
+
+          <div className="flex min-h-[62px] items-center gap-2.5">
+            <MapPin
+              aria-hidden="true"
+              className="size-[23px] shrink-0 text-[var(--primary-green)]"
+              strokeWidth={2.55}
+            />
+
+            <p className="min-w-0 flex-1 truncate text-[13px] font-bold leading-5 text-[var(--text-primary)] min-[390px]:text-[14px]">
+              Delivering to:{" "}
+              <span className="font-extrabold">
+                {deliveryLocation}
+              </span>
+            </p>
+
+            <button
+              type="button"
+              onClick={() =>
+                setLocationOpen(true)
+              }
+              className="shrink-0 rounded-[8px] px-1.5 py-2 text-[13px] font-extrabold text-[var(--primary-green)] outline-none transition active:bg-[#ECF7EF] focus-visible:ring-2 focus-visible:ring-[var(--primary-green)] min-[390px]:text-[14px]"
+            >
+              Change
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {menuOpen && (
+        <MobileNavigationDrawer
+          onClose={() =>
+            setMenuOpen(false)
+          }
+        />
+      )}
+
+      {locationOpen && (
+        <MobileLocationSheet
+          currentLocation={deliveryLocation}
+          onSelectLocation={setDeliveryLocation}
+          onClose={() =>
+            setLocationOpen(false)
+          }
+        />
+      )}
+    </>
+  );
+}
+
+function MobileNavigationDrawer({
+  onClose,
+}: {
+  onClose: () => void;
+}) {
+  return (
+    <div className="fixed inset-0 z-[300] lg:hidden">
+      <button
+        type="button"
+        aria-label="Close navigation"
+        onClick={onClose}
+        className="absolute inset-0 bg-black/45"
+      />
+
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-label="FreshDash navigation"
+        className="absolute inset-y-0 left-0 flex w-[86%] max-w-[360px] flex-col bg-white shadow-[18px_0_55px_rgba(15,23,42,0.2)]"
+      >
+        <header className="flex min-h-[78px] items-center justify-between border-b border-[#E6EBEE] px-5 pt-[env(safe-area-inset-top)]">
+          <Link
+            href="/"
+            onClick={onClose}
+            className="flex items-center gap-2"
+          >
+            <Leaf
+              className="size-[30px] text-[var(--primary-green)]"
+              strokeWidth={2.5}
+            />
+
+            <span className="text-[24px] font-extrabold tracking-[-0.04em] text-[var(--primary-green)]">
+              FreshDash
+            </span>
+          </Link>
+
+          <button
+            type="button"
+            aria-label="Close navigation"
+            onClick={onClose}
+            className="grid size-10 place-items-center rounded-full bg-[#F1F5F2]"
+          >
+            <X className="size-5" />
+          </button>
+        </header>
+
+        <nav className="flex-1 overflow-y-auto px-4 py-5">
+          <p className="px-3 text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#718198]">
+            Browse FreshDash
+          </p>
+
+          <div className="mt-3 space-y-1">
+            {mobileNavigationItems.map(
+              (item) => (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  onClick={onClose}
+                  className="flex min-h-[52px] items-center justify-between rounded-[12px] px-3.5 text-[14px] font-bold transition active:bg-[#ECF7EF]"
+                >
+                  {item.label}
+
+                  <ChevronRight className="size-4 text-[#8291A3]" />
+                </Link>
+              ),
+            )}
+          </div>
+        </nav>
+
+        <footer className="border-t border-[#E6EBEE] px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-4">
+          <Link
+            href="/account/login"
+            onClick={onClose}
+            className="flex h-[50px] items-center justify-center rounded-full bg-[var(--primary-green)] text-[14px] font-extrabold text-white"
+          >
+            Sign In
+          </Link>
+
+          <Link
+            href="/account/register"
+            onClick={onClose}
+            className="mt-3 flex h-[46px] items-center justify-center rounded-full border border-[var(--primary-green)] text-[13px] font-extrabold text-[var(--primary-green)]"
+          >
+            Create Account
+          </Link>
+        </footer>
+      </aside>
+    </div>
+  );
+}
+
+const recentDeliveryAddresses = [
+  {
+    id: "sandton",
+    label: "Sandton City, 2196",
+  },
+  {
+    id: "menlyn",
+    label: "Menlyn Park, 0181",
+  },
+  {
+    id: "waterfront",
+    label: "V&A Waterfront, 8002",
+  },
+];
+
+function MobileLocationSheet({
+  currentLocation,
+  onSelectLocation,
+  onClose,
+}: {
+  currentLocation: string;
+  onSelectLocation: (
+    location: string,
+  ) => void;
+  onClose: () => void;
+}) {
+  const [query, setQuery] =
+    useState("");
+
+  const [newAddressOpen, setNewAddressOpen] =
+    useState(false);
+
+  const [newAddress, setNewAddress] =
+    useState("");
+
+  const normalizedQuery =
+    query.trim().toLowerCase();
+
+  const filteredAddresses =
+    recentDeliveryAddresses.filter(
+      (address) =>
+        address.label
+          .toLowerCase()
+          .includes(normalizedQuery),
+    );
+
+  function selectLocation(
+    location: string,
+  ) {
+    onSelectLocation(location);
+
+    window.localStorage.setItem(
+      "freshdash-mobile-delivery-location",
+      location,
+    );
+
+    onClose();
+  }
+
+  function saveNewAddress() {
+    const normalizedAddress =
+      newAddress.trim();
+
+    if (!normalizedAddress) {
+      return;
+    }
+
+    selectLocation(normalizedAddress);
+  }
+
+  return (
+    <div className="fixed inset-0 z-[310] flex items-end bg-black/50 lg:hidden">
+      <button
+        type="button"
+        aria-label="Close delivery location"
+        onClick={onClose}
+        className="absolute inset-0"
+      />
+
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="mobile-location-title"
+        className="relative z-10 flex max-h-[84dvh] w-full flex-col overflow-hidden rounded-t-[28px] bg-white shadow-[0_-20px_60px_rgba(15,23,42,0.22)]"
+      >
+        <header className="flex shrink-0 items-center justify-between gap-4 px-6 pb-5 pt-7">
+          <h2
+            id="mobile-location-title"
+            className="text-[26px] font-extrabold leading-none tracking-[-0.04em] text-[var(--text-primary)]"
+          >
+            Delivery Location
+          </h2>
+
+          <button
+            type="button"
+            aria-label="Close delivery location"
+            onClick={onClose}
+            className="grid size-8 shrink-0 place-items-center rounded-full text-[#718198] outline-none transition active:bg-[#F1F5F2] focus-visible:ring-2 focus-visible:ring-[var(--primary-green)]"
+          >
+            <X
+              className="size-[20px]"
+              strokeWidth={2.8}
+            />
+          </button>
+        </header>
+
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-[max(24px,env(safe-area-inset-bottom))]">
+          <div className="flex items-start gap-4 py-6">
+            <span className="grid size-6 shrink-0 place-items-center text-[var(--primary-green)]">
+              <Check
+                className="size-[22px]"
+                strokeWidth={3}
+              />
+            </span>
+
+            <div className="min-w-0">
+              <p className="text-[12px] font-extrabold uppercase leading-4 tracking-[0.015em] text-[var(--text-primary)]">
+                Current address
+              </p>
+
+              <p className="mt-0.5 truncate text-[17px] font-extrabold leading-6 text-[var(--primary-green)]">
+                {currentLocation}
+              </p>
+            </div>
+          </div>
+
+          <label className="flex min-h-[58px] items-center gap-4 border-b border-[#E7ECEF]">
+            <Search
+              aria-hidden="true"
+              className="size-[22px] shrink-0 text-[#718198]"
+              strokeWidth={2.5}
+            />
+
+            <input
+              type="search"
+              value={query}
+              onChange={(event) =>
+                setQuery(event.target.value)
+              }
+              placeholder="Search for your address..."
+              aria-label="Search for your address"
+              className="min-w-0 flex-1 bg-transparent text-[15px] font-medium text-[var(--text-primary)] outline-none placeholder:text-[#475569]"
+            />
+
+            {query && (
+              <button
+                type="button"
+                aria-label="Clear address search"
+                onClick={() =>
+                  setQuery("")
+                }
+                className="grid size-8 place-items-center rounded-full text-[#718198]"
+              >
+                <X className="size-4" />
+              </button>
+            )}
+          </label>
+
+          <button
+            type="button"
+            onClick={() =>
+              selectLocation(
+                siteConfig.deliveryLocation,
+              )
+            }
+            className="flex min-h-[62px] w-full items-center gap-4 text-left text-[var(--primary-green)]"
+          >
+            <Navigation
+              aria-hidden="true"
+              className="size-[24px] shrink-0"
+              strokeWidth={2.3}
+            />
+
+            <span className="text-[15px] font-extrabold">
+              Use current location
+            </span>
+          </button>
+
+          <section className="pt-1">
+            <h3 className="text-[12px] font-extrabold uppercase tracking-[0.015em] text-[var(--text-primary)]">
+              Recent addresses
+            </h3>
+
+            <div className="mt-3">
+              {filteredAddresses.map(
+                (address) => (
+                  <button
+                    key={address.id}
+                    type="button"
+                    onClick={() =>
+                      selectLocation(
+                        address.label,
+                      )
+                    }
+                    className="flex min-h-[54px] w-full items-center gap-4 text-left"
+                  >
+                    <MapPin
+                      aria-hidden="true"
+                      className="size-[22px] shrink-0 text-[#718198]"
+                      strokeWidth={2.4}
+                    />
+
+                    <span className="text-[15px] font-bold text-[var(--text-primary)]">
+                      {address.label}
+                    </span>
+                  </button>
+                ),
+              )}
+
+              {filteredAddresses.length ===
+                0 && (
+                <p className="py-7 text-center text-[13px] font-medium text-[#718198]">
+                  No recent addresses match
+                  your search.
+                </p>
+              )}
+            </div>
+          </section>
+
+          {!newAddressOpen ? (
+            <button
+              type="button"
+              onClick={() =>
+                setNewAddressOpen(true)
+              }
+              className="mt-5 flex h-[58px] w-full items-center justify-center rounded-[11px] border-[1.5px] border-[var(--primary-green)] bg-white text-[15px] font-extrabold text-[var(--primary-green)] transition active:bg-[#ECF8F0]"
+            >
+              Add new address
+            </button>
+          ) : (
+            <div className="mt-5 rounded-[14px] border border-[#DCE5E9] bg-[#F8FAF9] p-4">
+              <label
+                htmlFor="mobile-new-delivery-address"
+                className="text-[11px] font-extrabold uppercase tracking-[0.03em] text-[#718198]"
+              >
+                New delivery address
+              </label>
+
+              <input
+                id="mobile-new-delivery-address"
+                type="text"
+                value={newAddress}
+                autoFocus
+                onChange={(event) =>
+                  setNewAddress(
+                    event.target.value,
+                  )
+                }
+                onKeyDown={(event) => {
+                  if (
+                    event.key === "Enter"
+                  ) {
+                    saveNewAddress();
+                  }
+                }}
+                placeholder="Suburb, town or postal code"
+                className="mt-3 h-[48px] w-full rounded-[10px] border border-[#CAD6DE] bg-white px-4 text-[14px] font-semibold outline-none focus:border-[var(--primary-green)] focus:ring-2 focus:ring-[#DDF2E4]"
+              />
+
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNewAddress("");
+                    setNewAddressOpen(false);
+                  }}
+                  className="h-[46px] rounded-[10px] border border-[#CAD6DE] bg-white text-[13px] font-bold text-[#64748B]"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="button"
+                  disabled={!newAddress.trim()}
+                  onClick={saveNewAddress}
+                  className="h-[46px] rounded-[10px] bg-[var(--primary-green)] text-[13px] font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  Save address
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}

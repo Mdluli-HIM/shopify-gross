@@ -4,13 +4,11 @@ import Image from "next/image";
 import {
   Clock3,
   MapPin,
-  Mic,
-  ScanLine,
-  Search,
   ShoppingBag,
 } from "lucide-react";
 
 import { siteConfig } from "@/config/site";
+import { SearchBox } from "@/features/search/components/search-box";
 
 export function MobileEmptyCollectionHeader() {
   return (
@@ -71,38 +69,10 @@ export function MobileEmptyCollectionHeader() {
           Today, 14:00–15:00 (R35.00)
         </button>
       </div>
-
-      <label className="mt-7 flex h-[51px] items-center rounded-full bg-[#F2F5F8] px-4 text-[var(--text-primary)]">
-        <Search
-          aria-hidden="true"
-          className="size-[21px] shrink-0 text-[#91A4BF]"
-          strokeWidth={2.4}
-        />
-
-        <input
-          id="mobile-empty-collection-search"
-          type="search"
-          aria-label="Search products and brands"
-          placeholder="Search products and brands"
-          className="ml-3 min-w-0 flex-1 bg-transparent text-[14px] font-medium outline-none placeholder:text-[#91A4BF]"
-        />
-
-        <button
-          type="button"
-          aria-label="Scan a product"
-          className="ml-2 grid size-7 shrink-0 place-items-center text-[#91A4BF]"
-        >
-          <ScanLine className="size-[19px]" />
-        </button>
-
-        <button
-          type="button"
-          aria-label="Search using voice"
-          className="grid size-7 shrink-0 place-items-center text-[#91A4BF]"
-        >
-          <Mic className="size-[19px]" />
-        </button>
-      </label>
+      <SearchBox
+        variant="empty-header"
+        inputId="mobile-empty-collection-search"
+      />
     </header>
   );
 }

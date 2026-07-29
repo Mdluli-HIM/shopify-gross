@@ -271,3 +271,191 @@ svg {
   }
 }
 
+
+
+
+
+
+
+
+/* FreshDash accessible desktop header */
+@media (min-width: 1024px) {
+  .freshdash-desktop-header {
+    width: 100%;
+  }
+
+  .freshdash-desktop-topbar {
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 108px !important;
+    gap: 24px !important;
+    padding-inline: 32px !important;
+    padding-block: 14px !important;
+  }
+
+  .freshdash-desktop-brand {
+    display: flex;
+    min-width: 224px;
+    align-items: center;
+    padding-left: 4px;
+    transform: scale(1.34);
+    transform-origin: left center;
+  }
+
+  .freshdash-desktop-brand a,
+  .freshdash-desktop-brand > * {
+    white-space: nowrap;
+  }
+
+  .freshdash-desktop-topbar form[role="search"] {
+    min-height: 60px !important;
+    height: 60px !important;
+    max-width: none !important;
+    border-radius: 999px !important;
+    padding-inline: 20px !important;
+    box-shadow:
+      0 0 0 1px rgba(148, 163, 184, 0.14),
+      0 5px 18px rgba(15, 23, 42, 0.05);
+  }
+
+  .freshdash-desktop-topbar form[role="search"] input {
+    font-size: 17px !important;
+    font-weight: 500 !important;
+  }
+
+  .freshdash-desktop-topbar form[role="search"] svg {
+    width: 22px !important;
+    height: 22px !important;
+  }
+
+  .freshdash-desktop-topbar form[role="search"] button {
+    width: 40px;
+    height: 40px;
+    min-height: 40px !important;
+  }
+
+  .freshdash-desktop-topbar button,
+  .freshdash-desktop-topbar a {
+    font-size: 14px;
+  }
+
+  .freshdash-desktop-topbar button {
+    min-height: 50px;
+  }
+
+  .freshdash-desktop-topbar :has(.freshdash-delivering-label) {
+    min-width: 220px;
+    min-height: 60px !important;
+    border-radius: 999px !important;
+    padding: 9px 20px !important;
+  }
+
+  .freshdash-delivering-label {
+    display: block;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    line-height: 14px !important;
+    color: #64748b;
+  }
+
+  .freshdash-location-value {
+    display: block;
+    margin-top: 2px;
+    font-size: 15px !important;
+    font-weight: 800 !important;
+    line-height: 19px !important;
+    white-space: nowrap;
+    color: #0f172a;
+  }
+
+  .freshdash-desktop-topbar img {
+    width: 50px !important;
+    height: 50px !important;
+    min-width: 50px !important;
+    min-height: 50px !important;
+  }
+
+  .freshdash-profile-greeting {
+    font-size: 11px !important;
+    line-height: 14px !important;
+  }
+
+  .freshdash-profile-name {
+    margin-top: 1px;
+    font-size: 15px !important;
+    font-weight: 800 !important;
+    line-height: 18px !important;
+  }
+
+  .freshdash-sign-in-label {
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    white-space: nowrap;
+  }
+
+  .freshdash-desktop-topbar [aria-label*="favourite" i],
+  .freshdash-desktop-topbar [aria-label*="favorite" i] {
+    width: 50px !important;
+    height: 50px !important;
+    min-height: 50px !important;
+  }
+
+  .freshdash-desktop-topbar [aria-label*="cart" i] {
+    min-width: 108px;
+    min-height: 54px !important;
+    padding-inline: 18px !important;
+  }
+
+  .freshdash-desktop-topbar [aria-label*="cart" i] svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .freshdash-delivery-notice-text {
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    line-height: 20px !important;
+    letter-spacing: 0.005em;
+  }
+
+  .freshdash-desktop-header :has(
+      > .freshdash-delivery-notice-text
+    ),
+  .freshdash-desktop-header :has(
+      .freshdash-delivery-notice-text
+    ) {
+    min-height: 46px;
+  }
+
+  .freshdash-desktop-header
+    :has(> .freshdash-delivery-notice-text) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-inline: 24px;
+  }
+
+}
+
+@media (min-width: 1440px) {
+  .freshdash-desktop-topbar {
+    padding-inline: 48px !important;
+  }
+
+  .freshdash-desktop-brand {
+    min-width: 246px;
+    transform: scale(1.42);
+  }
+
+  .freshdash-desktop-topbar :has(.freshdash-delivering-label) {
+    min-width: 236px;
+  }
+
+  .freshdash-location-value {
+    font-size: 16px !important;
+  }
+
+  .freshdash-delivery-notice-text {
+    font-size: 15px !important;
+  }
+}

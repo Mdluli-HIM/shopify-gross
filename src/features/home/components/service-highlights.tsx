@@ -6,7 +6,7 @@ import {
 export function ServiceHighlights() {
   return (
     <section className="hidden bg-[var(--bg-surface)] pb-6 lg:block">
-      <div className="mx-auto grid max-w-[1320px] grid-cols-2 gap-5 px-8">
+      <div className="mx-auto grid max-w-[1480px] grid-cols-2 gap-5 px-8">
         <article className="flex min-h-[104px] items-center justify-between overflow-hidden rounded-2xl bg-[#FFF1E8] px-6">
           <div>
             <p className="flex items-center gap-2 text-[12px] font-extrabold text-[#A74C1B]">

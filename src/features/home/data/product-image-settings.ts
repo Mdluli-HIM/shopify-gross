@@ -1,54 +1,185 @@
-export type ProductImageSetting = {
+import type { Product } from "@/features/home/types";
+
+export type ProductImageMode = "cover" | "packshot";
+
+export type ProductImagePresentation = {
+  mode: ProductImageMode;
   scale: number;
-  padding: number;
-  objectPosition?: string;
+  padding: string;
+  objectPosition: string;
 };
 
-const defaultSetting: ProductImageSetting = {
-  scale: 1.38,
-  padding: 8,
+const defaultCoverPresentation: ProductImagePresentation = {
+  mode: "cover",
+  scale: 1.03,
+  padding: "0px",
   objectPosition: "center",
 };
 
-const settings: Record<string, ProductImageSetting> = {
-  "sweet-oranges": { scale: 1.5, padding: 4, objectPosition: "center" },
-  "pink-lady-apples": { scale: 1.48, padding: 5, objectPosition: "center" },
-  "jam-tomatoes": { scale: 1.5, padding: 5, objectPosition: "center" },
-  "green-lettuce": { scale: 1.46, padding: 4, objectPosition: "center" },
-  "ripe-bananas": { scale: 1.52, padding: 4, objectPosition: "center" },
-  "broccoli-heads": { scale: 1.48, padding: 5, objectPosition: "center" },
-  avocados: { scale: 1.5, padding: 5, objectPosition: "center" },
-
-  "full-cream-milk": { scale: 1.52, padding: 10, objectPosition: "center" },
-  "free-range-eggs": { scale: 1.5, padding: 8, objectPosition: "center" },
-  "cheddar-cheese": { scale: 1.48, padding: 8, objectPosition: "center" },
-  "greek-yoghurt": { scale: 1.5, padding: 10, objectPosition: "center" },
-  butter: { scale: 1.48, padding: 9, objectPosition: "center" },
-  amasi: { scale: 1.52, padding: 10, objectPosition: "center" },
-
-  "white-bread": { scale: 1.5, padding: 5, objectPosition: "center" },
-  "wholewheat-rolls": { scale: 1.5, padding: 5, objectPosition: "center" },
-  croissants: { scale: 1.52, padding: 5, objectPosition: "center" },
-  sourdough: { scale: 1.5, padding: 5, objectPosition: "center" },
-  baguette: { scale: 1.48, padding: 6, objectPosition: "center" },
-  rusks: { scale: 1.5, padding: 6, objectPosition: "center" },
-
-  "chicken-breast": { scale: 1.5, padding: 4, objectPosition: "center" },
-  "beef-mince": { scale: 1.52, padding: 5, objectPosition: "center" },
-  "pork-chops": { scale: 1.48, padding: 5, objectPosition: "center" },
-  "lamb-loin": { scale: 1.46, padding: 5, objectPosition: "center" },
-  boerewors: { scale: 1.48, padding: 5, objectPosition: "center" },
-  "chicken-wings": { scale: 1.48, padding: 5, objectPosition: "center" },
-
-  "baby-spinach": { scale: 1.42, padding: 4, objectPosition: "center" },
-  "red-onions": { scale: 1.44, padding: 5, objectPosition: "center" },
-  "green-peppers": { scale: 1.44, padding: 5, objectPosition: "center" },
-  "fresh-carrots": { scale: 1.42, padding: 5, objectPosition: "center" },
-  "watermelon": { scale: 1.42, padding: 5, objectPosition: "center" },
+const defaultPackshotPresentation: ProductImagePresentation = {
+  mode: "packshot",
+  scale: 1.08,
+  padding: "7%",
+  objectPosition: "center",
 };
 
-export function getProductImageSetting(
-  productId: string,
-): ProductImageSetting {
-  return settings[productId] ?? defaultSetting;
+const productImageSettings: Record<
+  string,
+  Partial<ProductImagePresentation>
+> = {
+  /**
+   * Fresh produce photography.
+   * These images should fill the entire product stage.
+   */
+  "sweet-oranges": {
+    mode: "cover",
+    scale: 1.06,
+    objectPosition: "center",
+  },
+
+  "pink-lady-apples": {
+    mode: "cover",
+    scale: 1.06,
+    objectPosition: "center",
+  },
+
+  "royal-gala-apples": {
+    mode: "cover",
+    scale: 1.06,
+    objectPosition: "center",
+  },
+
+  "green-lettuce": {
+    mode: "cover",
+    scale: 1.08,
+    objectPosition: "center",
+  },
+
+  "ripe-bananas": {
+    mode: "cover",
+    scale: 1.07,
+    objectPosition: "center",
+  },
+
+  bananas: {
+    mode: "cover",
+    scale: 1.07,
+    objectPosition: "center",
+  },
+
+  "broccoli-heads": {
+    mode: "cover",
+    scale: 1.08,
+    objectPosition: "center",
+  },
+
+  avocados: {
+    mode: "cover",
+    scale: 1.06,
+    objectPosition: "center",
+  },
+
+  "hass-avocados": {
+    mode: "cover",
+    scale: 1.06,
+    objectPosition: "center",
+  },
+
+  "red-onions": {
+    mode: "cover",
+    scale: 1.06,
+    objectPosition: "center",
+  },
+
+  "green-peppers": {
+    mode: "cover",
+    scale: 1.06,
+    objectPosition: "center",
+  },
+
+  watermelon: {
+    mode: "cover",
+    scale: 1.06,
+    objectPosition: "center",
+  },
+
+  /**
+   * Illustrations and packaged products.
+   * These remain fully visible inside a clean retail stage.
+   */
+  "jam-tomatoes": {
+    mode: "packshot",
+    scale: 1.15,
+    padding: "4%",
+  },
+
+  tomatoes: {
+    mode: "packshot",
+    scale: 1.15,
+    padding: "4%",
+  },
+
+  "baby-spinach": {
+    mode: "packshot",
+    scale: 1.1,
+    padding: "6%",
+  },
+
+  "fresh-carrots": {
+    mode: "packshot",
+    scale: 1.12,
+    padding: "5%",
+  },
+};
+
+const packshotKeywords = [
+  "milk",
+  "egg",
+  "cheese",
+  "yoghurt",
+  "yogurt",
+  "butter",
+  "cream",
+  "juice",
+  "bread",
+  "loaf",
+  "roll",
+  "croissant",
+  "rusk",
+  "bottle",
+  "carton",
+  "packet",
+  "tray",
+  "box",
+  "spinach",
+];
+
+function isLikelyPackshot(product: Product): boolean {
+  const title = product.title.toLowerCase();
+
+  return packshotKeywords.some((keyword) =>
+    title.includes(keyword),
+  );
+}
+
+export function getProductImagePresentation(
+  product: Product,
+): ProductImagePresentation {
+  const override = productImageSettings[product.id];
+
+  if (override) {
+    const base =
+      override.mode === "packshot"
+        ? defaultPackshotPresentation
+        : defaultCoverPresentation;
+
+    return {
+      ...base,
+      ...override,
+    };
+  }
+
+  return isLikelyPackshot(product)
+    ? defaultPackshotPresentation
+    : defaultCoverPresentation;
 }

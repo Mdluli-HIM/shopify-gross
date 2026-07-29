@@ -1,132 +1,208 @@
 "use client";
 
 import {
-  Compass,
-  Home,
-  ShoppingBasket,
-  Store,
+  Grid3X3,
+  Heart,
+  House,
+  Tag,
   UserRound,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/cn";
-import { formatMoney } from "@/lib/format-money";
-import { useCartStore } from "@/store/cart-store";
 
-type MobileNavigationItem =
+export type MobileBottomNavigationItem =
   | "home"
+  | "categories"
+  | "deals"
+  | "favourites"
+  | "account";
+
+type LegacyNavigationItem =
   | "discover"
   | "shop"
   | "profile"
   | "cart";
 
 type MobileBottomNavigationProps = {
-  activeItem?: MobileNavigationItem;
+  activeItem?:
+    | MobileBottomNavigationItem
+    | LegacyNavigationItem;
 };
 
-const navigationItems = [
+type NavigationItem = {
+  id: MobileBottomNavigationItem;
+  label: string;
+  href: string;
+  icon: LucideIcon;
+};
+
+const navigationItems: NavigationItem[] = [
   {
-    id: "home" as const,
+    id: "home",
     label: "Home",
-    icon: Home,
+    href: "/",
+    icon: House,
   },
   {
-    id: "discover" as const,
-    label: "Discover",
-    icon: Compass,
+    id: "categories",
+    label: "Categories",
+    href: "/collections/fresh-fruit-vegetables",
+    icon: Grid3X3,
   },
   {
-    id: "shop" as const,
-    label: "My Shop",
-    icon: Store,
+    id: "deals",
+    label: "Deals",
+    href: "/search?q=offers",
+    icon: Tag,
   },
   {
-    id: "profile" as const,
-    label: "My Profile",
+    id: "favourites",
+    label: "Favourites",
+    href: "/account/favourites",
+    icon: Heart,
+  },
+  {
+    id: "account",
+    label: "Account",
+    href: "/account/login",
     icon: UserRound,
   },
 ];
 
 export function MobileBottomNavigation({
-  activeItem = "home",
+  activeItem,
 }: MobileBottomNavigationProps) {
-  const items = useCartStore((state) => state.items);
-  const cartItems = Object.values(items);
+  const pathname = usePathname();
 
-  const totalQuantity = cartItems.reduce(
-    (total, item) => total + item.quantity,
-    0,
-  );
-
-  const subtotal = cartItems.reduce(
-    (total, item) =>
-      total + item.price * item.quantity,
-    0,
-  );
+  const resolvedActiveItem =
+    normalizeActiveItem(activeItem) ??
+    resolveActiveItemFromPath(pathname);
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 shadow-[0_-6px_20px_rgba(15,23,42,0.08)] backdrop-blur lg:hidden">
-      <div className="mx-auto grid max-w-xl grid-cols-5">
-        {navigationItems.map((item) => {
-          const Icon = item.icon;
-          const active = activeItem === item.id;
-
-          return (
-            <button
-              type="button"
-              key={item.id}
-              className="flex min-h-[50px] flex-col items-center justify-center gap-1"
-            >
-              <Icon
-                className={cn(
-                  "size-5",
-                  active
-                    ? "text-[var(--primary-green)]"
-                    : "text-slate-500",
-                )}
-                strokeWidth={active ? 2.5 : 2}
-              />
-
-              <span
-                className={cn(
-                  "text-[8px] font-semibold",
-                  active
-                    ? "font-bold text-[var(--primary-green)]"
-                    : "text-slate-500",
-                )}
-              >
-                {item.label}
-              </span>
-            </button>
-          );
-        })}
-
-        <button
-          type="button"
-          className="relative flex min-h-[50px] flex-col items-center justify-center gap-1"
-        >
-          <span
-            className={cn(
-              "relative grid size-10 place-items-center rounded-full",
-              activeItem === "cart"
-                ? "bg-[var(--primary-green-dark)]"
-                : "bg-[var(--primary-green)]",
-              "text-white",
-            )}
-          >
-            <ShoppingBasket className="size-5" />
-
-            {totalQuantity > 0 && (
-              <span className="absolute -right-1 -top-1 grid min-w-4 place-items-center rounded-full bg-[var(--accent-red)] px-1 text-[8px] font-bold text-white">
-                {totalQuantity}
-              </span>
-            )}
-          </span>
-
-          <span className="text-[8px] font-bold text-[var(--primary-green)]">
-            {formatMoney(subtotal)}
-          </span>
-        </button>
+    <nav
+      aria-label="Mobile navigation"
+      className="fixed inset-x-0 bottom-0 z-[100] border-t border-[#DDE5EA] bg-white/98 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+    >
+      <div className="mx-auto grid h-[76px] w-full max-w-[640px] grid-cols-5 px-1">
+        {navigationItems.map((item) => (
+          <MobileNavigationLink
+            key={item.id}
+            item={item}
+            active={
+              resolvedActiveItem ===
+              item.id
+            }
+          />
+        ))}
       </div>
     </nav>
   );
+}
+
+function MobileNavigationLink({
+  item,
+  active,
+}: {
+  item: NavigationItem;
+  active: boolean;
+}) {
+  const Icon = item.icon;
+
+  return (
+    <Link
+      href={item.href}
+      aria-current={
+        active ? "page" : undefined
+      }
+      className={cn(
+        "relative flex min-w-0 flex-col items-center justify-center gap-1 px-1",
+        "text-[#718198] outline-none transition",
+        "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--primary-green)]",
+        active &&
+          "text-[var(--primary-green)]",
+      )}
+    >
+      <Icon
+        aria-hidden="true"
+        className={cn(
+          "size-[25px]",
+          active && "stroke-[2.6]",
+        )}
+        strokeWidth={2.2}
+      />
+
+      <span
+        className={cn(
+          "truncate text-[10px] font-bold leading-3 min-[390px]:text-[11px]",
+          active && "font-extrabold",
+        )}
+      >
+        {item.label}
+      </span>
+    </Link>
+  );
+}
+
+function normalizeActiveItem(
+  item:
+    | MobileBottomNavigationItem
+    | LegacyNavigationItem
+    | undefined,
+): MobileBottomNavigationItem | undefined {
+  if (!item) {
+    return undefined;
+  }
+
+  if (item === "discover") {
+    return "categories";
+  }
+
+  if (item === "shop") {
+    return "deals";
+  }
+
+  if (item === "profile") {
+    return "account";
+  }
+
+  if (item === "cart") {
+    return "home";
+  }
+
+  return item;
+}
+
+function resolveActiveItemFromPath(
+  pathname: string,
+): MobileBottomNavigationItem {
+  if (
+    pathname.startsWith("/collections")
+  ) {
+    return "categories";
+  }
+
+  if (
+    pathname.startsWith(
+      "/account/favourites",
+    )
+  ) {
+    return "favourites";
+  }
+
+  if (
+    pathname.startsWith("/account")
+  ) {
+    return "account";
+  }
+
+  if (
+    pathname.startsWith("/search")
+  ) {
+    return "deals";
+  }
+
+  return "home";
 }

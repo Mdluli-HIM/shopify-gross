@@ -16,7 +16,7 @@ const imagePositions: Record<string, string> = {
 export function PromotionalBanner({ banner }: PromotionalBannerProps) {
   return (
     <section className="px-3 py-2 sm:px-5 lg:px-0 lg:py-0">
-      <div className="relative mx-auto min-h-[220px] w-full max-w-[1320px] overflow-hidden rounded-[18px] lg:min-h-[270px] lg:rounded-[20px]">
+      <div className="relative mx-auto min-h-[220px] w-full max-w-[1480px] overflow-hidden rounded-[18px] lg:min-h-[270px] lg:rounded-[20px]">
         {/* Full-bleed image */}
         <Image
           src={banner.image}

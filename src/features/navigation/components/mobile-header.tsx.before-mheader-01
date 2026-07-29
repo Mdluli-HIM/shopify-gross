@@ -1,0 +1,302 @@
+"use client";
+
+import {
+  ChevronRight,
+  Heart,
+  MapPin,
+  Menu,
+  Search,
+  ShoppingCart,
+  X,
+} from "lucide-react";
+import Link from "next/link";
+import {
+  useEffect,
+  useState,
+} from "react";
+
+import { siteConfig } from "@/config/site";
+import { formatMoney } from "@/lib/format-money";
+import { useCartStore } from "@/store/cart-store";
+
+import { BrandLogo } from "./brand-logo";
+
+const mobileNavigationItems = [
+  {
+    label: "Fresh Fruit & Vegetables",
+    href: "/collections/fresh-fruit-vegetables",
+  },
+  {
+    label: "Shop all products",
+    href: "/search",
+  },
+  {
+    label: "Current offers",
+    href: "/search?q=offers",
+  },
+  {
+    label: "My Shop",
+    href: "/account/favourites",
+  },
+  {
+    label: "Stores & Leaflets",
+    href: "/search?q=stores",
+  },
+  {
+    label: "Other Services",
+    href: "/search?q=services",
+  },
+];
+
+export function MobileHeader() {
+  const [menuOpen, setMenuOpen] =
+    useState(false);
+
+  const items = useCartStore(
+    (state) => state.items,
+  );
+
+  const cartItems = Object.values(items);
+
+  const totalQuantity = cartItems.reduce(
+    (total, item) =>
+      total + item.quantity,
+    0,
+  );
+
+  const subtotal = cartItems.reduce(
+    (total, item) =>
+      total +
+      item.price * item.quantity,
+    0,
+  );
+
+  useEffect(() => {
+    if (!menuOpen) {
+      return;
+    }
+
+    const previousOverflow =
+      document.body.style.overflow;
+
+    document.body.style.overflow =
+      "hidden";
+
+    function handleEscape(
+      event: KeyboardEvent,
+    ) {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+      }
+    }
+
+    document.addEventListener(
+      "keydown",
+      handleEscape,
+    );
+
+    return () => {
+      document.body.style.overflow =
+        previousOverflow;
+
+      document.removeEventListener(
+        "keydown",
+        handleEscape,
+      );
+    };
+  }, [menuOpen]);
+
+  return (
+    <>
+      <header className="relative z-[80] border-b border-[#E4E9ED] bg-white text-[var(--text-primary)] lg:hidden">
+        <div className="px-4 pt-[max(10px,env(safe-area-inset-top))] sm:px-6">
+          <div className="flex h-[66px] items-center gap-2.5">
+            <button
+              type="button"
+              aria-label="Open navigation menu"
+              aria-expanded={menuOpen}
+              onClick={() =>
+                setMenuOpen(true)
+              }
+              className="grid size-[42px] shrink-0 place-items-center rounded-full transition active:bg-[#F0F5F2]"
+            >
+              <Menu
+                aria-hidden="true"
+                className="size-[27px]"
+                strokeWidth={2.3}
+              />
+            </button>
+
+            <Link
+              href="/"
+              aria-label="Go to FreshDash homepage"
+              className="min-w-0 shrink"
+            >
+              <BrandLogo
+                variant="mobile"
+                icon="leaf"
+              />
+            </Link>
+
+            <div className="ml-auto flex shrink-0 items-center gap-0.5">
+              <Link
+                href="/search"
+                aria-label="Search products"
+                className="grid size-[40px] place-items-center rounded-full transition active:bg-[#F0F5F2]"
+              >
+                <Search
+                  aria-hidden="true"
+                  className="size-[24px]"
+                  strokeWidth={2.35}
+                />
+              </Link>
+
+              <Link
+                href="/account/favourites"
+                aria-label="Open favourites"
+                className="grid size-[40px] place-items-center rounded-full transition active:bg-[#F0F5F2]"
+              >
+                <Heart
+                  aria-hidden="true"
+                  className="size-[24px]"
+                  strokeWidth={2.35}
+                />
+              </Link>
+
+              <Link
+                href="/cart"
+                aria-label={`Open cart with ${totalQuantity} items`}
+                className="flex h-[42px] items-center gap-1.5 rounded-full px-1.5 text-[var(--primary-green)] transition active:bg-[#F0F5F2]"
+              >
+                <span className="relative">
+                  <ShoppingCart
+                    aria-hidden="true"
+                    className="size-[25px]"
+                    strokeWidth={2.45}
+                  />
+
+                  {totalQuantity > 0 && (
+                    <span className="absolute -right-2 -top-2 grid size-[17px] place-items-center rounded-full bg-[var(--primary-green)] text-[8px] font-extrabold text-white">
+                      {totalQuantity > 9
+                        ? "9+"
+                        : totalQuantity}
+                    </span>
+                  )}
+                </span>
+
+                <span className="hidden text-[14px] font-extrabold min-[370px]:inline">
+                  {formatMoney(subtotal)}
+                </span>
+              </Link>
+            </div>
+          </div>
+
+          <div className="flex min-h-[64px] items-center gap-3 border-t border-[#EEF2F4]">
+            <MapPin
+              aria-hidden="true"
+              className="size-[25px] shrink-0 text-[var(--primary-green)]"
+              strokeWidth={2.5}
+            />
+
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[14px] font-bold leading-5 text-[var(--text-primary)]">
+                Delivering to:{" "}
+                <span className="font-extrabold">
+                  {siteConfig.deliveryLocation}
+                </span>
+              </p>
+            </div>
+
+            <button
+              type="button"
+              className="shrink-0 text-[14px] font-extrabold text-[var(--primary-green)]"
+            >
+              Change
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {menuOpen && (
+        <MobileNavigationDrawer
+          onClose={() =>
+            setMenuOpen(false)
+          }
+        />
+      )}
+    </>
+  );
+}
+
+function MobileNavigationDrawer({
+  onClose,
+}: {
+  onClose: () => void;
+}) {
+  return (
+    <div className="fixed inset-0 z-[300] lg:hidden">
+      <button
+        type="button"
+        aria-label="Close navigation menu"
+        onClick={onClose}
+        className="absolute inset-0 bg-black/45"
+      />
+
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-label="FreshDash navigation"
+        className="absolute inset-y-0 left-0 flex w-[88%] max-w-[370px] flex-col bg-white shadow-[20px_0_55px_rgba(15,23,42,0.2)]"
+      >
+        <header className="flex min-h-[78px] items-center justify-between border-b border-[#E5EAEE] px-5 pt-[env(safe-area-inset-top)]">
+          <BrandLogo
+            variant="mobile"
+            icon="leaf"
+          />
+
+          <button
+            type="button"
+            aria-label="Close navigation menu"
+            onClick={onClose}
+            className="grid size-10 place-items-center rounded-full bg-[#F2F6F3]"
+          >
+            <X className="size-5" />
+          </button>
+        </header>
+
+        <nav className="flex-1 overflow-y-auto px-4 py-5">
+          <p className="px-3 text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#7A899C]">
+            Shop FreshDash
+          </p>
+
+          <div className="mt-3 space-y-1.5">
+            {mobileNavigationItems.map(
+              (item) => (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  onClick={onClose}
+                  className="flex min-h-[52px] items-center justify-between rounded-[12px] px-3.5 text-[14px] font-bold text-[var(--text-primary)] transition active:bg-[#EDF7F0]"
+                >
+                  {item.label}
+
+                  <ChevronRight className="size-4 text-[#8190A3]" />
+                </Link>
+              ),
+            )}
+          </div>
+        </nav>
+
+        <footer className="border-t border-[#E5EAEE] px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-4">
+          <Link
+            href="/account/login"
+            onClick={onClose}
+            className="flex h-[50px] items-center justify-center rounded-full bg-[var(--primary-green)] text-[14px] font-extrabold text-white"
+          >
+            Sign In
+          </Link>
+        </footer>
+      </aside>
+    </div>
+  );
+}

@@ -1,0 +1,410 @@
+"use client";
+
+import {
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Clock3,
+  Grid2X2,
+  Heart,
+  LayoutGrid,
+  MapPin,
+  Truck,
+} from "lucide-react";
+import Link from "next/link";
+import {
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+
+import { cn } from "@/lib/cn";
+
+type DeliverySlot =
+  | "7-8"
+  | "8-9"
+  | "9-10"
+  | "10-11";
+
+type Department = {
+  id: string;
+  title: string;
+  description: string;
+  icon: string;
+  href: string;
+};
+
+const departments: Department[] = [
+  {
+    id: "fresh-produce",
+    title: "Fresh Fruit & Vegetables",
+    description: "Seasonal fruit and fresh vegetables",
+    icon: "🍎",
+    href: "/collections/fresh-fruit-vegetables",
+  },
+  {
+    id: "dairy-eggs",
+    title: "Dairy & Eggs",
+    description: "Milk, cheese, yoghurt and eggs",
+    icon: "🥛",
+    href: "/search?q=milk",
+  },
+  {
+    id: "bakery",
+    title: "Bakery",
+    description: "Bread, rolls and baked goods",
+    icon: "🍞",
+    href: "/search?q=bread",
+  },
+  {
+    id: "meat-poultry",
+    title: "Meat & Poultry",
+    description: "Fresh cuts, chicken and family packs",
+    icon: "🥩",
+    href: "/search?q=meat",
+  },
+  {
+    id: "pantry",
+    title: "Pantry",
+    description: "Cooking essentials and cupboard staples",
+    icon: "🥫",
+    href: "/search?q=pantry",
+  },
+  {
+    id: "baby",
+    title: "Baby",
+    description: "Nappies, food and baby care",
+    icon: "👶",
+    href: "/search?q=baby",
+  },
+  {
+    id: "household",
+    title: "Household",
+    description: "Cleaning and home essentials",
+    icon: "🧹",
+    href: "/search?q=cleaning",
+  },
+  {
+    id: "health-beauty",
+    title: "Health & Beauty",
+    description: "Personal care and wellness",
+    icon: "🧴",
+    href: "/search?q=personal+care",
+  },
+];
+
+const deliverySlots: Array<{
+  id: DeliverySlot;
+  label: string;
+}> = [
+  {
+    id: "7-8",
+    label: "7–8 AM",
+  },
+  {
+    id: "8-9",
+    label: "8–9 AM",
+  },
+  {
+    id: "9-10",
+    label: "9–10 AM",
+  },
+  {
+    id: "10-11",
+    label: "10–11 AM",
+  },
+];
+
+export function DesktopSecondaryNavigation() {
+  const navigationRef =
+    useRef<HTMLDivElement>(null);
+
+  const [departmentOpen, setDepartmentOpen] =
+    useState(false);
+
+  const [selectedSlot, setSelectedSlot] =
+    useState<DeliverySlot>("7-8");
+
+  useEffect(() => {
+    function handlePointerDown(
+      event: PointerEvent,
+    ) {
+      if (
+        navigationRef.current &&
+        !navigationRef.current.contains(
+          event.target as Node,
+        )
+      ) {
+        setDepartmentOpen(false);
+      }
+    }
+
+    function handleKeyDown(
+      event: KeyboardEvent,
+    ) {
+      if (event.key === "Escape") {
+        setDepartmentOpen(false);
+      }
+    }
+
+    document.addEventListener(
+      "pointerdown",
+      handlePointerDown,
+    );
+
+    document.addEventListener(
+      "keydown",
+      handleKeyDown,
+    );
+
+    return () => {
+      document.removeEventListener(
+        "pointerdown",
+        handlePointerDown,
+      );
+
+      document.removeEventListener(
+        "keydown",
+        handleKeyDown,
+      );
+    };
+  }, []);
+
+  function selectDeliverySlot(
+    slot: DeliverySlot,
+  ) {
+    setSelectedSlot(slot);
+
+    window.localStorage.setItem(
+      "freshdash-delivery-slot",
+      slot,
+    );
+  }
+
+  return (
+    <div
+      ref={navigationRef}
+      className="relative z-[90] hidden border-b border-[#E2E8EE] bg-white lg:block"
+    >
+      <div className="relative mx-auto max-w-[1360px] px-5">
+        <nav
+          aria-label="FreshDash shopping navigation"
+          className="flex h-[56px] items-stretch whitespace-nowrap"
+        >
+          <button
+            type="button"
+            aria-expanded={departmentOpen}
+            aria-controls="desktop-department-menu"
+            onClick={() =>
+              setDepartmentOpen(
+                (current) => !current,
+              )
+            }
+            className={cn(
+              "flex w-[214px] shrink-0 items-center gap-2.5 border-x px-4 text-[12px] font-extrabold outline-none transition",
+              "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--primary-green)]",
+              departmentOpen
+                ? "border-[var(--primary-green)] bg-[#ECF8F0] text-[var(--primary-green)]"
+                : "border-[#E2E8EE] bg-white text-[var(--text-primary)] hover:bg-[#F5F9F6] hover:text-[var(--primary-green)]",
+            )}
+          >
+            <Grid2X2
+              aria-hidden="true"
+              className="size-[17px]"
+              strokeWidth={2.2}
+            />
+
+            <span>Shop by Department</span>
+
+            <ChevronDown
+              aria-hidden="true"
+              className={cn(
+                "ml-auto size-4 transition-transform",
+                departmentOpen &&
+                  "rotate-180",
+              )}
+            />
+          </button>
+
+          <button
+            type="button"
+            className="flex w-[188px] shrink-0 items-center gap-2.5 border-r border-[#E2E8EE] px-5 text-[12px] font-bold text-[var(--text-primary)] outline-none transition hover:bg-[#F5F9F6] hover:text-[var(--primary-green)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--primary-green)]"
+          >
+            <Truck
+              aria-hidden="true"
+              className="size-[17px]"
+              strokeWidth={2.2}
+            />
+
+            <span>Shop by Delivery</span>
+
+            <ChevronDown
+              aria-hidden="true"
+              className="ml-auto size-4"
+            />
+          </button>
+
+          <div className="flex min-w-0 flex-1 items-center gap-2 px-4">
+            <span className="mr-1 shrink-0 text-[10px] font-semibold text-[#7A8BA2]">
+              Slots Today:
+            </span>
+
+            {deliverySlots.map((slot) => {
+              const selected =
+                selectedSlot === slot.id;
+
+              return (
+                <button
+                  key={slot.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() =>
+                    selectDeliverySlot(
+                      slot.id,
+                    )
+                  }
+                  className={cn(
+                    "flex h-[26px] shrink-0 items-center gap-1.5 rounded-full border px-3 text-[9px] font-extrabold outline-none transition",
+                    "focus-visible:ring-2 focus-visible:ring-[var(--primary-green)] focus-visible:ring-offset-1",
+                    selected
+                      ? "border-[var(--primary-green)] bg-[#ECF8F0] text-[var(--primary-green)]"
+                      : "border-[#C9D4DF] bg-white text-[#718198] hover:border-[var(--primary-green)] hover:text-[var(--primary-green)]",
+                  )}
+                >
+                  {selected && (
+                    <Check
+                      aria-hidden="true"
+                      className="size-3"
+                      strokeWidth={3}
+                    />
+                  )}
+
+                  {slot.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            className="flex h-full shrink-0 items-center gap-2 px-3 text-[11px] font-bold text-[#63748A] outline-none transition hover:bg-[#F5F9F6] hover:text-[var(--primary-green)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--primary-green)]"
+          >
+            <Heart
+              aria-hidden="true"
+              className="size-[17px]"
+            />
+
+            My Shop
+          </button>
+
+          <button
+            type="button"
+            className="flex h-full shrink-0 items-center gap-2 px-3 text-[11px] font-bold text-[#63748A] outline-none transition hover:bg-[#F5F9F6] hover:text-[var(--primary-green)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--primary-green)]"
+          >
+            <MapPin
+              aria-hidden="true"
+              className="size-[17px]"
+            />
+
+            Stores &amp; Leaflets
+          </button>
+
+          <button
+            type="button"
+            className="flex h-full shrink-0 items-center gap-2 px-3 text-[11px] font-bold text-[#63748A] outline-none transition hover:bg-[#F5F9F6] hover:text-[var(--primary-green)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--primary-green)]"
+          >
+            <LayoutGrid
+              aria-hidden="true"
+              className="size-[17px]"
+            />
+
+            Services
+          </button>
+        </nav>
+
+        {departmentOpen && (
+          <DepartmentDropdown
+            onNavigate={() =>
+              setDepartmentOpen(false)
+            }
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function DepartmentDropdown({
+  onNavigate,
+}: {
+  onNavigate: () => void;
+}) {
+  return (
+    <section
+      id="desktop-department-menu"
+      role="menu"
+      aria-label="Shop by Department"
+      className="absolute left-5 top-[calc(100%+8px)] z-[120] w-[620px] overflow-hidden rounded-[18px] border border-[#D8E2E9] bg-white shadow-[0_18px_45px_rgba(15,23,42,0.16)]"
+    >
+      <header className="px-5 pb-3 pt-5">
+        <p className="text-[9px] font-extrabold uppercase tracking-[0.04em] text-[#718198]">
+          Shop by Department
+        </p>
+
+        <h2 className="mt-1 text-[14px] font-medium text-[var(--text-primary)]">
+          Browse grocery categories
+        </h2>
+      </header>
+
+      <div className="max-h-[252px] overflow-y-auto px-5 pb-4">
+        <div className="space-y-2">
+          {departments.map(
+            (department) => (
+              <Link
+                key={department.id}
+                role="menuitem"
+                href={department.href}
+                onClick={onNavigate}
+                className="group flex min-h-[54px] items-center gap-3 rounded-[11px] bg-[#F4F7F9] px-3.5 transition hover:bg-[#EAF6EE]"
+              >
+                <span className="grid size-[34px] shrink-0 place-items-center rounded-full bg-[#E9F4EE] text-[17px]">
+                  {department.icon}
+                </span>
+
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[11px] font-extrabold text-[var(--text-primary)] group-hover:text-[var(--primary-green)]">
+                    {department.title}
+                  </span>
+
+                  <span className="mt-0.5 block truncate text-[9px] text-[#74859A]">
+                    {department.description}
+                  </span>
+                </span>
+
+                <ChevronRight
+                  aria-hidden="true"
+                  className="size-4 shrink-0 text-[#8A9AAF] transition group-hover:translate-x-0.5 group-hover:text-[var(--primary-green)]"
+                />
+              </Link>
+            ),
+          )}
+        </div>
+      </div>
+
+      <footer className="border-t border-[#E2E8EE] px-5 py-4">
+        <Link
+          href="/search"
+          onClick={onNavigate}
+          className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[var(--primary-green)] transition hover:gap-2.5"
+        >
+          View all departments
+
+          <ChevronRight
+            aria-hidden="true"
+            className="size-4"
+          />
+        </Link>
+      </footer>
+    </section>
+  );
+}

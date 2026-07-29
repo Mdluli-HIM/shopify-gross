@@ -144,7 +144,7 @@ export function DesktopCollectionProductCard({
   return (
     <>
       <article className="flex h-[314px] min-w-0 flex-col overflow-hidden rounded-[18px] border border-[#DCE5EC] bg-white p-3 shadow-[0_4px_16px_rgba(15,23,42,0.045)]">
-        <div className="relative h-[150px] shrink-0 overflow-hidden rounded-[12px] bg-[#F5F6F7]">
+        <div className="relative h-[150px] shrink-0 overflow-hidden rounded-[12px] bg-[#EEF4F0]">
           <div
             className={cn(
               "absolute inset-0 transition",
@@ -388,7 +388,7 @@ function VariantPicker({
         className="absolute inset-0"
       />
 
-      <section className="relative z-10 w-full max-w-[420px] rounded-[22px] bg-white p-5 shadow-2xl">
+      <section className="relative overflow-hidden z-10 w-full max-w-[420px] rounded-[22px] bg-white p-5 shadow-2xl">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--primary-green)]">

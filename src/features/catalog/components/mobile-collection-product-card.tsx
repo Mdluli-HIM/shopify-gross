@@ -28,7 +28,7 @@ export function MobileCollectionProductCard({
 
   return (
     <article className="flex h-[244px] min-w-0 flex-col overflow-hidden rounded-[15px] border border-[#DCE5EB] bg-white p-[9px] shadow-[0_3px_10px_rgba(15,23,42,0.045)] min-[400px]:h-[252px]">
-      <div className="relative h-[108px] shrink-0 overflow-hidden rounded-[10px] bg-[#F2F4F5] min-[400px]:h-[116px]">
+      <div className="relative h-[108px] shrink-0 overflow-hidden rounded-[10px] bg-[#EEF4F0] min-[400px]:h-[116px]">
         <ProductArtwork product={product} />
 
         <button
