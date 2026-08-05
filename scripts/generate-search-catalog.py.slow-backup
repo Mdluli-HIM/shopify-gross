@@ -1,0 +1,506 @@
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+FEATURES_DIR = ROOT / "src" / "features"
+
+OUTPUT_FILE = (
+    ROOT
+    / "src"
+    / "features"
+    / "search"
+    / "data"
+    / "search-catalog.generated.ts"
+)
+
+
+def find_brace_pairs(
+    source: str,
+) -> list[tuple[int, int]]:
+    stack: list[int] = []
+    pairs: list[tuple[int, int]] = []
+
+    quote: str | None = None
+    escaped = False
+    line_comment = False
+    block_comment = False
+
+    index = 0
+
+    while index < len(source):
+        char = source[index]
+
+        next_char = (
+            source[index + 1]
+            if index + 1 < len(source)
+            else ""
+        )
+
+        if line_comment:
+            if char == "\n":
+                line_comment = False
+
+            index += 1
+            continue
+
+        if block_comment:
+            if (
+                char == "*"
+                and next_char == "/"
+            ):
+                block_comment = False
+                index += 2
+                continue
+
+            index += 1
+            continue
+
+        if quote is not None:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == quote:
+                quote = None
+
+            index += 1
+            continue
+
+        if (
+            char == "/"
+            and next_char == "/"
+        ):
+            line_comment = True
+            index += 2
+            continue
+
+        if (
+            char == "/"
+            and next_char == "*"
+        ):
+            block_comment = True
+            index += 2
+            continue
+
+        if char in {'"', "'", "`"}:
+            quote = char
+            index += 1
+            continue
+
+        if char == "{":
+            stack.append(index)
+
+        elif char == "}" and stack:
+            start = stack.pop()
+            pairs.append(
+                (start, index + 1)
+            )
+
+        index += 1
+
+    return pairs
+
+
+def string_property(
+    source: str,
+    name: str,
+) -> str | None:
+    pattern = re.compile(
+        rf"""
+        \b{re.escape(name)}
+        \s*:\s*
+        (?P<quote>["'])
+        (?P<value>
+            (?:
+                \\\.
+                |
+                (?! (?P=quote) ).*
+            )*?
+        )
+        (?P=quote)
+        """,
+        re.VERBOSE | re.DOTALL,
+    )
+
+    match = pattern.search(source)
+
+    if not match:
+        return None
+
+    value = match.group("value")
+
+    return bytes(
+        value,
+        "utf-8",
+    ).decode(
+        "unicode_escape",
+        errors="ignore",
+    )
+
+
+def number_property(
+    source: str,
+    name: str,
+) -> float | None:
+    pattern = re.compile(
+        rf"""
+        \b{re.escape(name)}
+        \s*:\s*
+        (?P<value>
+            -?
+            \d+
+            (?:\.\d+)?
+        )
+        """,
+        re.VERBOSE,
+    )
+
+    match = pattern.search(source)
+
+    if not match:
+        return None
+
+    return float(match.group("value"))
+
+
+def humanize_path(
+    path: Path,
+) -> list[str]:
+    relative_path = path.relative_to(
+        FEATURES_DIR
+    )
+
+    values: list[str] = []
+
+    for part in relative_path.parts:
+        clean = re.sub(
+            r"\.(tsx?|jsx?)$",
+            "",
+            part,
+        )
+
+        clean = clean.replace(
+            "_",
+            " ",
+        ).replace(
+            "-",
+            " ",
+        )
+
+        clean = re.sub(
+            r"\s+",
+            " ",
+            clean,
+        ).strip()
+
+        if clean and clean not in {
+            "data",
+            "components",
+            "generated",
+        }:
+            values.append(clean)
+
+    return values
+
+
+def normalize_keyword(
+    value: str,
+) -> str:
+    return re.sub(
+        r"\s+",
+        " ",
+        value.strip().lower(),
+    )
+
+
+def extract_products() -> list[dict]:
+    candidates: list[dict] = []
+
+    source_files = sorted(
+        [
+            *FEATURES_DIR.rglob("*.ts"),
+            *FEATURES_DIR.rglob("*.tsx"),
+        ]
+    )
+
+    for path in source_files:
+        if path == OUTPUT_FILE:
+            continue
+
+        if ".before-" in path.name:
+            continue
+
+        source = path.read_text(
+            encoding="utf-8",
+            errors="ignore",
+        )
+
+        pairs = sorted(
+            find_brace_pairs(source),
+            key=lambda pair: (
+                pair[1] - pair[0]
+            ),
+        )
+
+        path_keywords = humanize_path(
+            path
+        )
+
+        for start, end in pairs:
+            block = source[start:end]
+
+            product_id = string_property(
+                block,
+                "id",
+            )
+
+            title = string_property(
+                block,
+                "title",
+            )
+
+            image = string_property(
+                block,
+                "image",
+            )
+
+            price = number_property(
+                block,
+                "price",
+            )
+
+            if (
+                not product_id
+                or not title
+                or not image
+                or price is None
+            ):
+                continue
+
+            size = (
+                string_property(
+                    block,
+                    "size",
+                )
+                or "Each"
+            )
+
+            availability = (
+                string_property(
+                    block,
+                    "availability",
+                )
+                or "Available today"
+            )
+
+            previous_price = (
+                number_property(
+                    block,
+                    "previousPrice",
+                )
+            )
+
+            keywords = {
+                normalize_keyword(title),
+                normalize_keyword(size),
+                normalize_keyword(
+                    availability
+                ),
+                *[
+                    normalize_keyword(value)
+                    for value in path_keywords
+                ],
+            }
+
+            title_words = re.findall(
+                r"[A-Za-z0-9]+",
+                title,
+            )
+
+            keywords.update(
+                normalize_keyword(word)
+                for word in title_words
+            )
+
+            product: dict = {
+                "id": product_id,
+                "title": title,
+                "size": size,
+                "price": price,
+                "image": image,
+                "availability": availability,
+                "searchKeywords": sorted(
+                    keyword
+                    for keyword in keywords
+                    if keyword
+                ),
+                "_sourceSize": end - start,
+            }
+
+            if previous_price is not None:
+                product[
+                    "previousPrice"
+                ] = previous_price
+
+            candidates.append(product)
+
+    # Smallest matching object is normally the
+    # product itself rather than a larger parent object.
+    candidates.sort(
+        key=lambda product: (
+            product["_sourceSize"],
+            product["title"].lower(),
+        )
+    )
+
+    products_by_id: dict[str, dict] = {}
+
+    for product in candidates:
+        product_id = product["id"]
+
+        if product_id in products_by_id:
+            continue
+
+        product.pop(
+            "_sourceSize",
+            None,
+        )
+
+        products_by_id[
+            product_id
+        ] = product
+
+    products = sorted(
+        products_by_id.values(),
+        key=lambda product: (
+            product["title"].lower()
+        ),
+    )
+
+    return products
+
+
+def typescript_string(
+    value: str,
+) -> str:
+    return json.dumps(
+        value,
+        ensure_ascii=False,
+    )
+
+
+def format_number(
+    value: float,
+) -> str:
+    if value.is_integer():
+        return str(int(value))
+
+    return str(value)
+
+
+def render_catalog(
+    products: list[dict],
+) -> str:
+    lines = [
+        'import type { Product } from "@/features/home/types";',
+        "",
+        "export type SearchCatalogProduct = Product & {",
+        "  searchKeywords: string[];",
+        "};",
+        "",
+        "export const searchCatalog: SearchCatalogProduct[] = [",
+    ]
+
+    for product in products:
+        lines.extend(
+            [
+                "  {",
+                f'    id: {typescript_string(product["id"])},',
+                f'    title: {typescript_string(product["title"])},',
+                f'    size: {typescript_string(product["size"])},',
+                f'    price: {format_number(product["price"])},',
+            ]
+        )
+
+        if "previousPrice" in product:
+            lines.append(
+                "    previousPrice: "
+                + format_number(
+                    product[
+                        "previousPrice"
+                    ]
+                )
+                + ","
+            )
+
+        lines.extend(
+            [
+                f'    image: {typescript_string(product["image"])},',
+                "    availability: "
+                + typescript_string(
+                    product[
+                        "availability"
+                    ]
+                )
+                + ",",
+                "    searchKeywords: [",
+            ]
+        )
+
+        for keyword in product[
+            "searchKeywords"
+        ]:
+            lines.append(
+                "      "
+                + typescript_string(
+                    keyword
+                )
+                + ","
+            )
+
+        lines.extend(
+            [
+                "    ],",
+                "  },",
+            ]
+        )
+
+    lines.extend(
+        [
+            "];",
+            "",
+        ]
+    )
+
+    return "\n".join(lines)
+
+
+def main() -> None:
+    products = extract_products()
+
+    if not products:
+        raise SystemExit(
+            "No searchable products were found."
+        )
+
+    OUTPUT_FILE.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    OUTPUT_FILE.write_text(
+        render_catalog(products),
+        encoding="utf-8",
+    )
+
+    print(
+        f"Generated search catalogue "
+        f"with {len(products)} products."
+    )
+
+
+if __name__ == "__main__":
+    main()

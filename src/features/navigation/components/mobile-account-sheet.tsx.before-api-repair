@@ -1,0 +1,286 @@
+"use client";
+
+import Link from "next/link";
+import {
+  Bell,
+  ChevronRight,
+  CreditCard,
+  Gift,
+  List,
+  LogOut,
+  MapPin,
+  Package2,
+  UserCircle2,
+  X,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+
+type SignedInAccount = {
+  isSignedIn: true;
+  name: string;
+  email: string;
+  initials: string;
+  notifications: number;
+};
+
+type SignedOutAccount = {
+  isSignedIn: false;
+};
+
+type MobileAccountSheetProps = {
+  open: boolean;
+  onClose: () => void;
+  account: SignedInAccount | SignedOutAccount;
+};
+
+type AccountItem = {
+  label: string;
+  href: string;
+  icon: React.ComponentType<{
+    className?: string;
+  }>;
+  badge?: number;
+};
+
+const signedInItems: AccountItem[] = [
+  {
+    label: "My Orders",
+    href: "/account/orders",
+    icon: Package2,
+  },
+  {
+    label: "My Addresses",
+    href: "/account/addresses",
+    icon: MapPin,
+  },
+  {
+    label: "Payment Methods",
+    href: "/account/payments",
+    icon: CreditCard,
+  },
+  {
+    label: "My Lists",
+    href: "/account/lists",
+    icon: List,
+  },
+  {
+    label: "Notifications",
+    href: "/account/notifications",
+    icon: Bell,
+  },
+  {
+    label: "Refer a Friend",
+    href: "/account/refer",
+    icon: Gift,
+  },
+];
+
+export function MobileAccountSheet({
+  open,
+  onClose,
+  account,
+}: MobileAccountSheetProps) {
+  return (
+    <>
+      <button
+        type="button"
+        aria-label="Close account menu overlay"
+        onClick={onClose}
+        className={cn(
+          "fixed inset-0 z-[70] bg-[#0B1320]/45 transition-opacity duration-300",
+          open
+            ? "pointer-events-auto opacity-100"
+            : "pointer-events-none opacity-0",
+        )}
+      />
+
+      <section
+        aria-hidden={!open}
+        className={cn(
+          "fixed inset-x-0 bottom-0 z-[80] mx-auto w-full max-w-[430px] rounded-t-[34px] bg-white px-6 pb-7 pt-4 shadow-[0_-16px_48px_rgba(15,23,42,0.18)] transition-all duration-300 ease-out",
+          open
+            ? "translate-y-0 opacity-100"
+            : "translate-y-10 opacity-0 pointer-events-none",
+        )}
+      >
+        <div className="mx-auto h-1.5 w-[64px] rounded-full bg-[#D7DEE7]" />
+
+        <header className="mt-7 flex items-center justify-between">
+          <h2 className="text-[22px] font-extrabold tracking-[-0.03em] text-[#0F172A]">
+            My Account
+          </h2>
+
+          <button
+            type="button"
+            aria-label="Close account menu"
+            onClick={onClose}
+            className="grid size-11 place-items-center rounded-full text-[#0F172A] transition hover:bg-[#F4F7F9] active:scale-[0.98]"
+          >
+            <X className="size-7 stroke-[2.5]" />
+          </button>
+        </header>
+
+        {account.isSignedIn ? (
+          <>
+            <div className="mt-7 flex items-center gap-4">
+              <div className="grid size-[64px] shrink-0 place-items-center rounded-full bg-[var(--primary-green)] text-[20px] font-extrabold text-white">
+                {account.initials}
+              </div>
+
+              <div className="min-w-0">
+                <p className="truncate text-[18px] font-extrabold tracking-[-0.02em] text-[#0F172A]">
+                  Hello, {account.name}!
+                </p>
+
+                <p className="truncate text-[15px] font-medium text-[#718198]">
+                  {account.email}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 border-t border-[#DCE5EC]" />
+
+            <nav className="mt-4" aria-label="Signed in account options">
+              <ul className="space-y-1.5">
+                {signedInItems.map((item) => {
+                  const Icon = item.icon;
+                  const badge =
+                    item.label === "Notifications"
+                      ? account.notifications
+                      : undefined;
+
+                  return (
+                    <li key={item.label}>
+                      <Link
+                        href={item.href}
+                        onClick={onClose}
+                        className="flex min-h-[52px] items-center gap-3 rounded-[14px] px-1.5 text-[#0F172A] transition hover:bg-[#F7FAF8] active:bg-[#EEF5F0]"
+                      >
+                        <Icon className="size-6 shrink-0 text-[#0F172A]" />
+
+                        <span className="flex-1 text-[17px] font-bold tracking-[-0.02em]">
+                          {item.label}
+                        </span>
+
+                        {typeof badge === "number" && badge > 0 ? (
+                          <span className="mr-1 inline-flex min-w-[28px] items-center justify-center rounded-full bg-[#EF4444] px-2 py-1 text-[13px] font-extrabold leading-none text-white">
+                            {badge}
+                          </span>
+                        ) : null}
+
+                        <ChevronRight className="size-5 shrink-0 text-[#718198]" />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+
+            <div className="mt-5 border-t border-[#DCE5EC]" />
+
+            <div className="mt-4 space-y-1.5">
+              <Link
+                href="/help"
+                onClick={onClose}
+                className="flex min-h-[52px] items-center gap-3 rounded-[14px] px-1.5 text-[#0F172A] transition hover:bg-[#F7FAF8] active:bg-[#EEF5F0]"
+              >
+                <UserCircle2 className="size-6 shrink-0 text-[#0F172A]" />
+                <span className="flex-1 text-[17px] font-bold tracking-[-0.02em]">
+                  Help Centre
+                </span>
+                <ChevronRight className="size-5 shrink-0 text-[#718198]" />
+              </Link>
+
+              <button
+                type="button"
+                onClick={onClose}
+                className="flex min-h-[52px] w-full items-center gap-3 rounded-[14px] px-1.5 text-left text-[#E53935] transition hover:bg-[#FFF4F4] active:bg-[#FFE9E9]"
+              >
+                <LogOut className="size-6 shrink-0" />
+                <span className="text-[17px] font-extrabold tracking-[-0.02em]">
+                  Sign Out
+                </span>
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="mt-8 flex flex-col items-center text-center">
+              <div className="grid size-[92px] place-items-center rounded-full bg-[#F3F5F7]">
+                <UserCircle2 className="size-10 text-[#718198]" />
+              </div>
+
+              <h3 className="mt-5 text-[18px] font-extrabold tracking-[-0.02em] text-[#0F172A]">
+                Welcome to FreshDash
+              </h3>
+
+              <p className="mt-2 max-w-[320px] text-[15px] leading-6 text-[#718198]">
+                Sign in or create an account to access your orders, favourites,
+                and delivery preferences.
+              </p>
+            </div>
+
+            <div className="mt-8 space-y-4">
+              <Link
+                href="/sign-in"
+                onClick={onClose}
+                className="flex h-[56px] items-center justify-center rounded-[16px] bg-[var(--primary-green)] text-[18px] font-extrabold text-white"
+              >
+                Sign In
+              </Link>
+
+              <Link
+                href="/create-account"
+                onClick={onClose}
+                className="flex h-[56px] items-center justify-center rounded-[16px] border-2 border-[var(--primary-green)] text-[18px] font-extrabold text-[var(--primary-green)]"
+              >
+                Create Account
+              </Link>
+            </div>
+
+            <div className="mt-8 border-t border-[#DCE5EC]" />
+
+            <div className="mt-4 space-y-1.5">
+              <Link
+                href="/help"
+                onClick={onClose}
+                className="flex min-h-[52px] items-center gap-3 rounded-[14px] px-1.5 text-[#0F172A] transition hover:bg-[#F7FAF8] active:bg-[#EEF5F0]"
+              >
+                <span className="flex-1 text-[17px] font-bold tracking-[-0.02em]">
+                  Help Centre
+                </span>
+                <ChevronRight className="size-5 shrink-0 text-[#718198]" />
+              </Link>
+
+              <Link
+                href="/stores"
+                onClick={onClose}
+                className="flex min-h-[52px] items-center gap-3 rounded-[14px] px-1.5 text-[#0F172A] transition hover:bg-[#F7FAF8] active:bg-[#EEF5F0]"
+              >
+                <span className="flex-1 text-[17px] font-bold tracking-[-0.02em]">
+                  Store Locator
+                </span>
+                <ChevronRight className="size-5 shrink-0 text-[#718198]" />
+              </Link>
+
+              <Link
+                href="/about"
+                onClick={onClose}
+                className="flex min-h-[52px] items-center gap-3 rounded-[14px] px-1.5 text-[#0F172A] transition hover:bg-[#F7FAF8] active:bg-[#EEF5F0]"
+              >
+                <span className="flex-1 text-[17px] font-bold tracking-[-0.02em]">
+                  About FreshDash
+                </span>
+                <ChevronRight className="size-5 shrink-0 text-[#718198]" />
+              </Link>
+            </div>
+          </>
+        )}
+
+        <div className="pt-6">
+          <div className="mx-auto h-[5px] w-[135px] rounded-full bg-black" />
+        </div>
+      </section>
+    </>
+  );
+}

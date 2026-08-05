@@ -1,3 +1,4 @@
+import { ripeBananas } from "@/features/catalog/data/canonical-products";
 import type {
   Product,
   PromotionalBanner,
@@ -120,16 +121,7 @@ export const freshProducts: Product[] = [
     image:
       "https://images.unsplash.com/photo-1622206151226-18ca2c9ab4a1?auto=format&fit=crop&w=700&q=90",
   },
-  {
-    id: "ripe-bananas",
-    title: "Ripe Bananas",
-    size: "1 kg",
-    price: 12,
-    previousPrice: 18,
-    availability: "Available today",
-    image:
-      "https://images.unsplash.com/photo-1603833665858-e61d17a86224?auto=format&fit=crop&w=700&q=90",
-  },
+  ripeBananas,
   {
     id: "broccoli-heads",
     title: "Broccoli Heads",

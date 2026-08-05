@@ -8,7 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "check": "npm run lint && npm run typecheck && npm run build"
+    "check": "npm run lint && npm run typecheck && npm run build",
+    "search:index": "python3 scripts/generate-search-catalog.py",
+    "predev": "npm run search:index",
+    "prebuild": "npm run search:index"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

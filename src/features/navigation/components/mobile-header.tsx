@@ -25,6 +25,7 @@ import { cn } from "@/lib/cn";
 import { useCartStore } from "@/store/cart-store";
 
 import { MobileSearchFocused } from "./mobile-search-focused";
+import { MobileCartSheet } from "./mobile-cart-sheet";
 
 const mobileNavigationItems = [
   {
@@ -56,9 +57,13 @@ const mobileNavigationItems = [
 export function MobileHeader() {
   const [searchOpen, setSearchOpen] =
     useState(false);
-
-  const mobileSearchInputRef =
+  const [cartOpen, setCartOpen] =
+    useState(false);
+const mobileSearchInputRef =
     useRef<HTMLInputElement>(null);
+
+  const mobileHeaderRef =
+    useRef<HTMLElement>(null);
 
   const [menuOpen, setMenuOpen] =
     useState(false);
@@ -92,7 +97,8 @@ export function MobileHeader() {
     if (
       !menuOpen &&
       !locationOpen &&
-      !searchOpen
+      !searchOpen &&
+      !cartOpen
     ) {
       return;
     }
@@ -109,6 +115,7 @@ export function MobileHeader() {
       if (event.key === "Escape") {
         setMenuOpen(false);
         setLocationOpen(false);
+
         setSearchOpen(false);
       }
     }
@@ -118,7 +125,8 @@ export function MobileHeader() {
       handleKeyDown,
     );
 
-    return () => {
+
+  return () => {
       document.body.style.overflow =
         previousOverflow;
 
@@ -131,11 +139,67 @@ export function MobileHeader() {
     menuOpen,
     locationOpen,
     searchOpen,
+    cartOpen,
   ]);
+
+  useEffect(() => {
+    const measuredHeader =
+      mobileHeaderRef.current;
+
+    if (!measuredHeader) {
+      return;
+    }
+
+    function updateHeaderHeight() {
+      const currentHeader =
+        mobileHeaderRef.current;
+
+      if (!currentHeader) {
+        return;
+      }
+
+      document.documentElement.style.setProperty(
+        "--mobile-header-height",
+        `${currentHeader.offsetHeight}px`,
+      );
+    }
+
+    updateHeaderHeight();
+
+    const resizeObserver =
+      new ResizeObserver(
+        updateHeaderHeight,
+      );
+
+    resizeObserver.observe(
+      measuredHeader,
+    );
+
+    window.addEventListener(
+      "resize",
+      updateHeaderHeight,
+    );
+
+    return () => {
+      resizeObserver.disconnect();
+
+      window.removeEventListener(
+        "resize",
+        updateHeaderHeight,
+      );
+
+      document.documentElement.style.removeProperty(
+        "--mobile-header-height",
+      );
+    };
+  }, []);
 
   return (
     <>
-      <header className="relative z-[80] border-b border-[#E8ECEF] bg-white text-[var(--text-primary)] lg:hidden">
+      <header
+        ref={mobileHeaderRef}
+        className="fixed inset-x-0 top-0 z-[85] border-b border-[#E8ECEF] bg-white text-[var(--text-primary)] shadow-[0_2px_10px_rgba(15,23,42,0.04)] backdrop-blur-md supports-[backdrop-filter]:bg-white/95 lg:hidden"
+      >
         <div className="px-4 pt-[max(8px,env(safe-area-inset-top))] sm:px-6">
           <div className="flex min-h-[68px] items-center gap-1.5">
             <button
@@ -221,11 +285,26 @@ export function MobileHeader() {
                 />
               </Link>
 
-              <Link
-                href="/cart"
-                aria-label={`Open cart with ${totalQuantity} items`}
-                className="relative flex h-[42px] shrink-0 items-center gap-1.5 rounded-full px-1.5 text-[var(--primary-green)] outline-none transition active:bg-[#F1F5F2] focus-visible:ring-2 focus-visible:ring-[var(--primary-green)]"
+              <button
+                type="button"
+                aria-label="Open cart"
+                aria-haspopup="dialog"
+                aria-expanded={cartOpen}
+                onClick={() => {
+                  setMenuOpen(false);
+                  setLocationOpen(false);
+                  setSearchOpen(false);
+                  mobileSearchInputRef.current?.blur();
+                  setCartOpen(true);
+                }}
+                className={cn(
+                  "relative flex shrink-0 items-center gap-1 rounded-full p-1 outline-none transition",
+                  "active:bg-[#F1F5F2] focus-visible:ring-2 focus-visible:ring-[var(--primary-green)]",
+                  cartOpen &&
+                    "text-[var(--primary-green)]",
+                )}
               >
+
                 <ShoppingCart
                   aria-hidden="true"
                   className="size-[25px]"
@@ -243,7 +322,8 @@ export function MobileHeader() {
                       : totalQuantity}
                   </span>
                 )}
-              </Link>
+              
+              </button>
             </div>
           </div>
 
@@ -263,9 +343,7 @@ export function MobileHeader() {
 
             <button
               type="button"
-              onClick={() =>
-                setLocationOpen(true)
-              }
+              onClick={() => setLocationOpen(true)}
               className="shrink-0 rounded-[8px] px-1.5 py-2 text-[13px] font-extrabold text-[var(--primary-green)] outline-none transition active:bg-[#ECF7EF] focus-visible:ring-2 focus-visible:ring-[var(--primary-green)] min-[390px]:text-[14px]"
             >
               Change
@@ -273,6 +351,16 @@ export function MobileHeader() {
           </div>
         </div>
       </header>
+
+      <div
+        data-ui="mobile-fixed-header-spacer"
+        aria-hidden="true"
+        className="lg:hidden"
+        style={{
+          height:
+            "var(--mobile-header-height, 132px)",
+        }}
+      />
 
       <MobileSearchFocused
         open={searchOpen}
@@ -305,7 +393,15 @@ export function MobileHeader() {
           setLocationOpen(false)
         }
       />
-    </>
+
+      <MobileCartSheet
+        open={cartOpen}
+        onClose={() => {
+          setCartOpen(false);
+        }}
+      />
+
+</>
   );
 }
 

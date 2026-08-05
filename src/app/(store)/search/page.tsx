@@ -1,4 +1,4 @@
-import { FreshDashSearchPage } from "@/features/search/components/freshdash-search-page";
+import { SearchPageClient } from "./search-page-client";
 
 type SearchPageProps = {
   searchParams: Promise<{
@@ -9,16 +9,16 @@ type SearchPageProps = {
 export default async function SearchPage({
   searchParams,
 }: SearchPageProps) {
-  const resolvedSearchParams = await searchParams;
-  const rawQuery = resolvedSearchParams.q;
+  const params = await searchParams;
 
-  const query = Array.isArray(rawQuery)
-    ? rawQuery[0] ?? ""
-    : rawQuery ?? "";
+  const initialQuery =
+    Array.isArray(params.q)
+      ? params.q[0] ?? ""
+      : params.q ?? "";
 
   return (
-    <FreshDashSearchPage
-      initialQuery={query.trim()}
+    <SearchPageClient
+      initialQuery={initialQuery}
     />
   );
 }

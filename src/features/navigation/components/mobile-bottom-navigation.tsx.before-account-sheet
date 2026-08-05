@@ -1,0 +1,244 @@
+"use client";
+
+import {
+  Grid3X3,
+  Heart,
+  Home,
+  Tags,
+  UserRound,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  useCallback,
+  useState,
+} from "react";
+
+import { cn } from "@/lib/cn";
+
+import { MobileAccountSheet } from "./mobile-account-sheet";
+
+type MobileBottomNavigationProps = {
+  activeItem?: string;
+};
+
+type NavigationItemId =
+  | "home"
+  | "categories"
+  | "deals"
+  | "favourites"
+  | "account";
+
+type NavigationItem = {
+  id: NavigationItemId;
+  label: string;
+  href?: string;
+  icon: LucideIcon;
+};
+
+const navigationItems: NavigationItem[] = [
+  {
+    id: "home",
+    label: "Home",
+    href: "/",
+    icon: Home,
+  },
+  {
+    id: "categories",
+    label: "Categories",
+    href:
+      "/collections/fresh-fruit-vegetables",
+    icon: Grid3X3,
+  },
+  {
+    id: "deals",
+    label: "Deals",
+    href: "/search?q=offers",
+    icon: Tags,
+  },
+  {
+    id: "favourites",
+    label: "Favourites",
+    href: "/account/favourites",
+    icon: Heart,
+  },
+  {
+    id: "account",
+    label: "Account",
+    icon: UserRound,
+  },
+];
+
+const legacyActiveItems: Record<
+  string,
+  NavigationItemId
+> = {
+  discover: "home",
+  shop: "categories",
+  cart: "deals",
+  profile: "account",
+};
+
+function getPathActiveItem(
+  pathname: string,
+): NavigationItemId {
+  if (
+    pathname.startsWith(
+      "/account/favourites",
+    )
+  ) {
+    return "favourites";
+  }
+
+  if (
+    pathname.startsWith("/account")
+  ) {
+    return "account";
+  }
+
+  if (
+    pathname.startsWith("/collections")
+  ) {
+    return "categories";
+  }
+
+  if (
+    pathname.startsWith("/search")
+  ) {
+    return "deals";
+  }
+
+  return "home";
+}
+
+export function MobileBottomNavigation({
+  activeItem,
+}: MobileBottomNavigationProps) {
+  const pathname = usePathname();
+
+  const [
+    accountOpen,
+    setAccountOpen,
+  ] = useState(false);
+
+  const closeAccount = useCallback(
+    () => {
+      setAccountOpen(false);
+    },
+    [],
+  );
+
+  const activeNavigationItem =
+    accountOpen
+      ? "account"
+      : activeItem
+        ? (
+            legacyActiveItems[
+              activeItem
+            ] ??
+            (activeItem as NavigationItemId)
+          )
+        : getPathActiveItem(pathname);
+
+  return (
+    <>
+      <nav
+        aria-label="Mobile navigation"
+        className="fixed inset-x-0 bottom-0 z-[80] border-t border-[#DDE5EA] bg-white/98 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg lg:hidden"
+      >
+        <div className="mx-auto grid h-[76px] max-w-[640px] grid-cols-5 px-2">
+          {navigationItems.map(
+            (item) => {
+              const Icon = item.icon;
+
+              const active =
+                activeNavigationItem ===
+                item.id;
+
+              const itemClassName = cn(
+                "relative flex min-w-0 flex-col items-center justify-center gap-1 rounded-[12px] px-1 outline-none transition",
+                "active:bg-[#F2F6F3] focus-visible:ring-2 focus-visible:ring-[var(--primary-green)]",
+                active
+                  ? "text-[var(--primary-green)]"
+                  : "text-[#71829B]",
+              );
+
+              const itemContent = (
+                <>
+                  <Icon
+                    aria-hidden="true"
+                    className="size-[27px]"
+                    strokeWidth={
+                      active
+                        ? 2.6
+                        : 2.3
+                    }
+                  />
+
+                  <span
+                    className={cn(
+                      "truncate text-[10px] font-extrabold leading-none min-[390px]:text-[11px]",
+                      active &&
+                        "text-[var(--primary-green)]",
+                    )}
+                  >
+                    {item.label}
+                  </span>
+
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-0 h-[3px] w-8 rounded-full bg-[var(--primary-green)]"
+                    />
+                  )}
+                </>
+              );
+
+              if (
+                item.id === "account"
+              ) {
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-label="Open account menu"
+                    aria-haspopup="dialog"
+                    aria-expanded={
+                      accountOpen
+                    }
+                    onClick={() =>
+                      setAccountOpen(true)
+                    }
+                    className={
+                      itemClassName
+                    }
+                  >
+                    {itemContent}
+                  </button>
+                );
+              }
+
+              return (
+                <Link
+                  key={item.id}
+                  href={item.href ?? "/"}
+                  className={
+                    itemClassName
+                  }
+                >
+                  {itemContent}
+                </Link>
+              );
+            },
+          )}
+        </div>
+      </nav>
+
+      <MobileAccountSheet
+        open={accountOpen}
+        onClose={closeAccount}
+      />
+    </>
+  );
+}
